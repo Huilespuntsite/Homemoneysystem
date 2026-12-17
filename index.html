@@ -1,0 +1,2097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1d8a5a">
+<title>Bucks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f1e8;--surface:#fff;--ink:#1c2a24;--muted:#6b7a72;--line:#e6e0d2;
+  --green:#1d8a5a;--green-d:#14694a;--green-l:#dff3e8;--gold:#f2b134;--gold-l:#fdf0d0;
+  --red:#d6504a;--red-l:#fbe3e1;--blue:#3a78c2;--blue-l:#e0ecf9;
+  --r:16px;--shadow:0 1px 2px rgba(28,42,36,.06),0 6px 20px rgba(28,42,36,.07);
+  --tab:64px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--surface:#1b2621;--ink:#eef3ef;--muted:#93a39a;--line:#2c3a33;--green:#3fbf86;--green-d:#2f9a6b;--green-l:#1c3a2d;--gold-l:#3b3115;--red-l:#43211f;--blue-l:#1d2f45;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#121a16;--surface:#1b2621;--ink:#eef3ef;--muted:#93a39a;--line:#2c3a33;--green:#3fbf86;--green-d:#2f9a6b;--green-l:#1c3a2d;--gold-l:#3b3115;--red-l:#43211f;--blue-l:#1d2f45;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);color-scheme:dark;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,ui-rounded,-apple-system,"Segoe UI",system-ui,sans-serif}
+body{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 12px)}
+body.nobar{padding-bottom:24px}
+h1,h2,h3{margin:0;line-height:1.2}
+h1{font-size:26px;font-weight:900}h2{font-size:20px;font-weight:800}h3{font-size:16px;font-weight:800}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack>*+*{margin-top:14px}
+.row{display:flex;align-items:center;gap:10px}.row.sp{justify-content:space-between}.row.wrapx{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.card.flat{box-shadow:none;border:1px solid var(--line)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 10px}
+.btn{appearance:none;border:0;border-radius:999px;padding:11px 18px;font-weight:800;background:var(--green-l);color:var(--green-d);cursor:pointer;min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--green);color:#fff}
+.btn.gold{background:var(--gold);color:#3a2a00}
+.btn.danger{background:var(--red-l);color:var(--red)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:7px 13px;min-height:34px;font-size:14px}
+.btn.block{display:block;width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--line);color:var(--muted);white-space:nowrap}
+.chip.green{background:var(--green-l);color:var(--green-d)}.chip.gold{background:var(--gold-l);color:#8a5d00}
+.chip.red{background:var(--red-l);color:var(--red)}.chip.blue{background:var(--blue-l);color:var(--blue)}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:900;display:inline-grid;place-items:center;padding:0 6px}
+.seg{display:flex;background:var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 12px;font-weight:800;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.field{display:block;margin-top:12px}
+.field>span{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.input,select.input,textarea.input{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 13px;outline:0;min-height:46px}
+.input:focus{border-color:var(--green)}
+textarea.input{min-height:84px;resize:vertical}
+.pin{letter-spacing:.5em;text-align:center;font-weight:900;font-size:20px}
+input[type=range]{width:100%;accent-color:var(--green)}
+.switch{position:relative;display:inline-block;width:46px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:14px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span:before{transform:translateX(18px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;position:relative}
+.tabbar button.on{color:var(--green)}
+.tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar .badge{position:absolute;top:0;left:55%}
+/* the bank card */
+.bankcard{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#14694a 0%,#1d8a5a 55%,#2fb97c 100%);box-shadow:0 10px 28px rgba(20,105,74,.35);position:relative;overflow:hidden;min-height:176px;display:flex;flex-direction:column;justify-content:space-between}
+.bankcard:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.1)}
+.bankcard .num{font-size:clamp(14px,4.2vw,20px);white-space:nowrap;letter-spacing:.04em;font-weight:800;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.bankcard .bal{font-size:34px;font-weight:900;position:relative;z-index:1}
+.chipicon{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#f6d77a,#d9a52c)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:20px;font-weight:900}
+.list>*+*{border-top:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 2px}
+/* shop */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.item{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.item .ph{aspect-ratio:4/3;background:var(--green-l);display:grid;place-items:center;font-size:34px;color:var(--green);overflow:hidden;position:relative}
+.item .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.item .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.item .ph .tag{position:absolute;left:8px;top:8px}
+.price{font-weight:900;font-size:18px}.old{text-decoration:line-through;color:var(--muted);font-size:13px;font-weight:700}
+.itemrow{display:flex;gap:12px;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:10px}
+.itemrow .ph{width:84px;height:84px;border-radius:12px;background:var(--green-l);display:grid;place-items:center;overflow:hidden;flex:none;font-size:26px;color:var(--green)}
+.itemrow .ph img{width:100%;height:100%;object-fit:cover}
+.itemrow .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.itemrow.out,.item.out{opacity:.62}
+.sectionh{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 2px 8px}
+#map{height:46vh;min-height:280px;border-radius:var(--r);box-shadow:var(--shadow);z-index:1}
+.pin-marker{width:34px;height:34px;border-radius:50% 50% 50% 0;background:var(--green);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin-marker i{transform:rotate(45deg);font-style:normal;color:#fff;font-weight:900;font-size:13px}
+.pin-marker.mine{background:var(--gold)}.pin-marker.mine i{color:#3a2a00}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);border-radius:5px}
+/* overlays */
+#sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none;padding-bottom:40px}
+#sheet.open{display:block}
+.sheethead{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.back{border:0;background:var(--surface);width:42px;height:42px;border-radius:50%;box-shadow:var(--shadow);font-size:20px;cursor:pointer}
+#dlg{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(10,20,15,.5)}
+#dlg.open{display:flex}
+.modal{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@media (min-width:640px){#dlg{align-items:center}.modal{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.modal h2{margin-bottom:4px}
+.modal .actions{display:flex;gap:10px;margin-top:18px}.modal .actions .btn{flex:1}
+#toasts{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;animation:up .2s}
+.toast.err{background:var(--red);color:#fff}.toast.good{background:var(--green);color:#fff}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 20px}
+.hero .bankcard{transform:rotate(-3deg);margin:6px 0 30px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.photoPick{display:grid;place-items:center;height:130px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);cursor:pointer;overflow:hidden;position:relative}
+.photoPick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.spark{display:block}
+.tl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cardnum{font-variant-numeric:tabular-nums;letter-spacing:.08em;font-weight:800}
+.note{background:var(--gold-l);color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:14px}
+@media (prefers-color-scheme:dark){.note{color:#f2d58a}}
+
+#pvbar{position:static;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));font-size:13px;font-weight:800}
+#pvbar button{border:0;border-radius:999px;padding:7px 14px;font-weight:800;background:var(--gold);color:#3a2a00;cursor:pointer;font-size:13px;min-height:32px}
+
+.topbar{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.topbar .brand{font-weight:900;font-size:22px;letter-spacing:-.01em;color:var(--green-d)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .topbar .brand{color:var(--green)}}
+:root[data-theme="dark"] .topbar .brand{color:var(--green)}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.bell.on{background:var(--green-l);color:var(--green-d)}
+.bell svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bell .badge{position:absolute;top:-3px;right:-3px;border:2px solid var(--bg)}
+.notifpanel{position:fixed;z-index:50;top:calc(env(safe-area-inset-top,0px) + 58px);right:max(12px,env(safe-area-inset-right,0px));width:min(380px,calc(100vw - 24px));max-height:68vh;overflow-y:auto;background:var(--surface);border-radius:var(--r);box-shadow:0 12px 40px rgba(0,0,0,.28);padding-bottom:6px}
+.notif{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.notif.new{background:var(--green-l)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--muted)}
+.dot.todo{background:var(--gold)}.dot.good{background:var(--green)}.dot.bad{background:var(--red)}
+.shoprow{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;cursor:pointer}
+.shoprow:active{transform:scale(.99)}
+.avatar{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
+.avatar.av0{background:var(--green)}.avatar.av1{background:#d99a1f}.avatar.av2{background:var(--blue)}
+.clamp1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* ---- PIN keypad ---- */
+.sumbox{background:var(--green-l);border-radius:14px;padding:14px 16px;margin:12px 0 4px}
+.sumtitle{font-size:19px;font-weight:800;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.pindots{display:flex;justify-content:center;gap:16px;margin:22px 0 20px}
+.pindots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);transition:background .12s,transform .12s}
+.pindots i.on{background:var(--green);border-color:var(--green);transform:scale(1.1)}
+.pindots.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.key{height:62px;border:0;border-radius:18px;background:var(--line);font-size:26px;font-weight:800;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums;touch-action:manipulation}
+.key:active{background:var(--green);color:#fff;transform:scale(.96)}
+.key.alt{background:transparent;font-size:15px;color:var(--muted)}
+/* ---- search + filters ---- */
+.input.search{background:var(--surface)}
+/* ---- richer bank card ---- */
+.bankcard{background:radial-gradient(circle at 85% 8%,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 42%),radial-gradient(circle at 5% 110%,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 45%),linear-gradient(135deg,#14694a 0%,#1d8a5a 55%,#2fb97c 100%)}
+.bankcard:after{display:none}
+.wordmark{font-weight:900;letter-spacing:.22em;font-size:13px;opacity:.9;position:relative;z-index:1}
+.contactless{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;opacity:.85}
+.cardcopy{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;cursor:pointer;flex:none}
+.bankcard .num{min-width:0}
+/* ---- quick action tiles ---- */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:12px 4px;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer}
+.tile svg{width:26px;height:26px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile:active{transform:scale(.96)}
+/* ---- shop rows: thumbnails ---- */
+.thumbs{display:flex;gap:6px;margin-top:8px}
+.thumbs img{width:48px;height:36px;border-radius:8px;object-fit:cover}
+/* ---- order progress ---- */
+.track{display:flex;gap:6px;margin:12px 0 10px}
+.track .st{flex:1;min-width:0}
+.track .st i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.track .st.on i{background:var(--green)}
+.track .st span{display:block;margin-top:5px;font-size:11px;font-weight:800;color:var(--muted);line-height:1.2}
+.track .st.on span{color:var(--green-d)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .track .st.on span{color:var(--green)}}
+:root[data-theme="dark"] .track .st.on span{color:var(--green)}
+
+</style>
+</head>
+<body class="nobar">
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="dlg"></div>
+<div id="toasts"></div>
+<script src="firebase-config.js" onerror="void 0"></script>
+<script>
+/* Data layer. Two backends with the same small interface:
+ *   MemDB          – demo mode, lives in localStorage of this browser
+ *   makeFirebaseDB – live mode, Firestore (updates show up on every device)
+ * Interface: get(col,id) · tx(fn) with t.get/t.set/t.del · sub(col,cb,{where})
+ */
+(function (root) {
+  'use strict';
+
+  function clone(x) {
+    return x === undefined || x === null ? null : JSON.parse(JSON.stringify(x));
+  }
+
+  class MemDB {
+    constructor(storage, key) {
+      const mem = {};
+      this.storage = storage || {
+        getItem: function (k) { return k in mem ? mem[k] : null; },
+        setItem: function (k, v) { mem[k] = v; }
+      };
+      this.key = key || 'bucks-db';
+      this.mode = 'demo';
+      this.listeners = new Set();
+      this.queue = Promise.resolve();
+      this.state = {};
+      this._load();
+      if (typeof window !== 'undefined') {
+        const again = () => { this._load(); this._emit(); };
+        window.addEventListener('storage', (e) => { if (e.key === this.key) again(); });
+        try {
+          this.bc = new BroadcastChannel(this.key);
+          this.bc.onmessage = again;
+        } catch (e) { /* no BroadcastChannel, storage event is enough */ }
+      }
+    }
+    _load() {
+      try { this.state = JSON.parse(this.storage.getItem(this.key) || '{}') || {}; }
+      catch (e) { this.state = {}; }
+    }
+    _save() {
+      this.storage.setItem(this.key, JSON.stringify(this.state));
+      if (this.bc) this.bc.postMessage(1);
+    }
+    _rows(col, where) {
+      const m = this.state[col] || {};
+      let rows = Object.keys(m).map((id) => Object.assign({}, clone(m[id]), { id: id }));
+      if (where) rows = rows.filter((r) => r[where[0]] === where[2]);
+      return rows;
+    }
+    _emit() {
+      this.listeners.forEach((l) => l.cb(this._rows(l.col, l.where)));
+    }
+    async get(col, id) {
+      this._load();
+      const d = (this.state[col] || {})[id];
+      return d ? Object.assign({}, clone(d), { id: id }) : null;
+    }
+    tx(fn) {
+      const run = async () => {
+        this._load();
+        const draft = clone(this.state) || {};
+        let wrote = false;
+        const t = {
+          get: async (c, i) => {
+            if (wrote) throw new Error('read after write inside a transaction');
+            const d = (draft[c] || {})[i];
+            return d ? Object.assign({}, clone(d), { id: i }) : null;
+          },
+          set: (c, i, d) => {
+            wrote = true;
+            if (!draft[c]) draft[c] = {};
+            draft[c][i] = clone(d);
+          },
+          del: (c, i) => {
+            wrote = true;
+            if (draft[c]) delete draft[c][i];
+          }
+        };
+        const res = await fn(t);
+        this.state = draft;
+        this._save();
+        this._emit();
+        return res;
+      };
+      const p = this.queue.then(run, run);
+      this.queue = p.catch(function () {});
+      return p;
+    }
+    sub(col, cb, opts) {
+      const l = { col: col, cb: cb, where: opts && opts.where };
+      this.listeners.add(l);
+      Promise.resolve().then(() => { if (this.listeners.has(l)) cb(this._rows(col, l.where)); });
+      return () => this.listeners.delete(l);
+    }
+  }
+
+  async function makeFirebaseDB(config) {
+    const V = '10.14.1';
+    const appMod = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-app.js');
+    const fs = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore.js');
+    const app = appMod.initializeApp(config);
+    const f = fs.getFirestore(app);
+    const wrap = (s, id) => Object.assign({}, s.data(), { id: id });
+    return {
+      mode: 'live',
+      async get(col, id) {
+        const s = await fs.getDoc(fs.doc(f, col, id));
+        return s.exists() ? wrap(s, id) : null;
+      },
+      tx(fn) {
+        return fs.runTransaction(f, async (tx) => {
+          let wrote = false;
+          const t = {
+            get: async (c, i) => {
+              if (wrote) throw new Error('read after write inside a transaction');
+              const s = await tx.get(fs.doc(f, c, i));
+              return s.exists() ? wrap(s, i) : null;
+            },
+            set: (c, i, d) => { wrote = true; tx.set(fs.doc(f, c, i), clone(d)); },
+            del: (c, i) => { wrote = true; tx.delete(fs.doc(f, c, i)); }
+          };
+          return fn(t);
+        });
+      },
+      sub(col, cb, opts) {
+        let q = fs.collection(f, col);
+        if (opts && opts.where) q = fs.query(q, fs.where(opts.where[0], opts.where[1], opts.where[2]));
+        return fs.onSnapshot(
+          q,
+          (snap) => cb(snap.docs.map((d) => wrap(d, d.id))),
+          (err) => console.error('Firestore', col, err)
+        );
+      }
+    };
+  }
+
+  const api = { MemDB: MemDB, makeFirebaseDB: makeFirebaseDB };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.BucksDB = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Bucks – all the money rules. No screen code in here, so it can be tested on its own.
+ * Money is stored in cents (100 cents = 1 buck) so there are never rounding surprises.
+ */
+(function (root) {
+  'use strict';
+
+  /* ---------- settings you may want to tweak ---------- */
+  const CFG = {
+    START: 10000,            // new users start with 100 bucks
+    LOAN_MAX: 10000,         // the bank lends 100 bucks at most
+    FREE_SLOTS: 10,          // items you can have for sale at once
+    SLOT_PRICE: 5000,        // an extra slot costs 50 bucks
+    DONATION_MAX: 5,         // donations in a shop
+    RATE: 0.02,              // savings interest per day (compound)
+    SAVINGS_CAP: 50000,      // max 500 bucks in savings (keeps the economy sane)
+    PRICE_STEP: 0.08,        // shares move at most 8% per hour
+    MIN_PRICE: 100,          // a share is never worth less than 1 buck
+    EPOCH: Date.UTC(2026, 11, 1)
+  };
+
+  const COMPANIES = [
+    { id: 'buckburger', name: 'BuckBurger', sector: 'Fast food', start: 3200 },
+    { id: 'tokotech', name: 'Toko Tech', sector: 'Gadgets', start: 8500 },
+    { id: 'greengrow', name: 'GreenGrow', sector: 'Plants & garden', start: 2400 },
+    { id: 'snelpost', name: 'SnelPost', sector: 'Deliveries', start: 1800 },
+    { id: 'sunnyenergy', name: 'Sunny Energy', sector: 'Power', start: 5600 },
+    { id: 'pixelplay', name: 'PixelPlay', sector: 'Games', start: 7200 },
+    { id: 'wonderwear', name: 'Wonderwear', sector: 'Clothes', start: 4100 },
+    { id: 'bluebank', name: 'BlueBank', sector: 'Finance', start: 9500 },
+    { id: 'moonbeam', name: 'Moonbeam Media', sector: 'Streaming', start: 6300 },
+    { id: 'homehaven', name: 'HomeHaven', sector: 'Furniture', start: 2900 }
+  ];
+
+  /* ---------- small helpers ---------- */
+  function fmt(c) {
+    const neg = c < 0;
+    c = Math.abs(Math.round(c));
+    const w = Math.floor(c / 100), f = c % 100;
+    return (neg ? '-' : '') + w.toLocaleString('en-US') + (f ? '.' + String(f).padStart(2, '0') : '');
+  }
+  function parseBucks(s) {
+    const t = String(s == null ? '' : s).trim().replace(',', '.');
+    if (!/^\d{1,7}(\.\d{1,2})?$/.test(t)) return null;
+    return Math.round(parseFloat(t) * 100);
+  }
+  function normCard(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  /* nl0550 + 16 digits, shown with a space after every 4 digits: nl0550 1234 5678 9012 3456 */
+  function fmtCard(c) {
+    const n = String(c || '');
+    if (n.length <= 6) return n;
+    return n.slice(0, 6) + ' ' + (n.slice(6).match(/.{1,4}/g) || []).join(' ');
+  }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function E(msg) { const e = new Error(msg); e.userFacing = true; return e; }
+
+  /* ---------- sha256 (pure js, so it also works where crypto.subtle does not) ---------- */
+  const PRIMES = (function () {
+    const p = [];
+    for (let n = 2; p.length < 64; n++) { if (p.every(function (q) { return n % q; })) p.push(n); }
+    return p;
+  })();
+  const SHA_K = PRIMES.map(function (p) { return Math.floor((Math.cbrt(p) % 1) * 4294967296); });
+  const SHA_H = PRIMES.slice(0, 8).map(function (p) { return Math.floor((Math.sqrt(p) % 1) * 4294967296); });
+  function sha256(msg) {
+    const rr = function (v, a) { return (v >>> a) | (v << (32 - a)); };
+    const s = unescape(encodeURIComponent(msg));
+    const b = [];
+    for (let i = 0; i < s.length; i++) b.push(s.charCodeAt(i));
+    const bits = b.length * 8;
+    b.push(0x80);
+    while (b.length % 64 !== 56) b.push(0);
+    const hi = Math.floor(bits / 4294967296), lo = bits >>> 0;
+    [hi, lo].forEach(function (v) { b.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255); });
+    const h = SHA_H.slice();
+    for (let o = 0; o < b.length; o += 64) {
+      const w = new Array(64);
+      for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h[0], bb = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (hh + S1 + ch + SHA_K[i] + w[i]) | 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & bb) ^ (a & c) ^ (bb & c);
+        const t2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + bb) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    return h.map(function (x) { return (x >>> 0).toString(16).padStart(8, '0'); }).join('');
+  }
+  function H(salt, kind, val) { return sha256(salt + ':' + kind + ':' + val); }
+
+  /* ---------- the share market: same numbers for everybody, no server needed ----------
+   * Every hour each company's price moves by a random step (max ±8%). The "random" numbers
+   * come from a seeded generator, so every phone computes exactly the same prices.
+   */
+  const Market = (function () {
+    const cache = {};
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function seedOf(id, hour) {
+      let x = 2166136261;
+      for (let i = 0; i < id.length; i++) x = Math.imul(x ^ id.charCodeAt(i), 16777619);
+      return (x ^ Math.imul(hour + 1, 2654435761)) >>> 0;
+    }
+    function hourOf(t) { return Math.max(0, Math.floor((t - CFG.EPOCH) / 3600000)); }
+    function series(id, upto) {
+      const c = COMPANIES.find(function (x) { return x.id === id; });
+      if (!c) throw E('Unknown company.');
+      const arr = cache[id] || (cache[id] = [c.start]);
+      while (arr.length <= upto) {
+        const h = arr.length;
+        const r = (mulberry32(seedOf(id, h))() * 2 - 1) * CFG.PRICE_STEP;
+        arr.push(Math.max(CFG.MIN_PRICE, Math.round(arr[h - 1] * (1 + r))));
+      }
+      return arr;
+    }
+    return {
+      hourOf: hourOf,
+      price: function (id, t) { const h = hourOf(t); return series(id, h)[h]; },
+      history: function (id, t, n) {
+        const h = hourOf(t); const s = series(id, h);
+        return s.slice(Math.max(0, h - (n || 48) + 1), h + 1);
+      },
+      nextChange: function (t) { return CFG.EPOCH + (hourOf(t) + 1) * 3600000; }
+    };
+  })();
+
+  /* ---------- shop maths ---------- */
+  function finalPrice(it) { return Math.round((it.price || 0) * (100 - (it.discount || 0)) / 100); }
+  function slotLimit(u) { return CFG.FREE_SLOTS + (u.slotsBought || 0); }
+  function comboInfo(c, items) {
+    let sum = 0, ok = true, reason = '';
+    (c.itemIds || []).forEach(function (id) {
+      const it = items[id];
+      if (!it || it.owner !== c.owner || !it.forSale || it.kind !== 'item') {
+        if (ok) reason = 'One of the items is not for sale right now';
+        ok = false; return;
+      }
+      if (!it.inStock || it.stock < 1) { if (ok) reason = 'One of the items is out of stock'; ok = false; }
+      sum += finalPrice(it);
+    });
+    const price = c.mode === 'fixed' ? c.value : Math.round(sum * (100 - c.value) / 100);
+    return { sum: sum, price: Math.max(0, price), available: ok, reason: reason };
+  }
+
+  /* ---------- validation ---------- */
+  const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+  function cleanItem(d, kind) {
+    const title = String(d.title || '').trim();
+    if (!title) throw E('Give it a title.');
+    if (title.length > 60) throw E('The title is too long (max 60 characters).');
+    const description = String(d.description || '').trim();
+    if (description.length > 500) throw E('The description is too long (max 500 characters).');
+    let photo = d.photo || '';
+    if (photo && (!PHOTO_RE.test(photo) || photo.length > 420000)) throw E('That picture is too big or not a valid image.');
+    if (kind === 'donation') return { title: title, description: description, photo: photo, forSale: true };
+    const type = d.type === 'service' ? 'service' : 'item';
+    const price = d.price, stock = d.stock, discount = d.discount == null ? 0 : d.discount;
+    if (!Number.isInteger(price) || price < 0 || price > 99999999) throw E('Enter a valid price.');
+    if (!Number.isInteger(stock) || stock < 0 || stock > 9999) throw E('Stock must be a whole number from 0 to 9999.');
+    if (!Number.isInteger(discount) || discount < 0 || discount > 100) throw E('The sale must be between 0 and 100 percent.');
+    const neededDate = String(d.neededDate || '');
+    if (neededDate && !/^\d{4}-\d{2}-\d{2}$/.test(neededDate)) throw E('That date does not look right.');
+    const section = String(d.section || '').trim().slice(0, 30);
+    return {
+      title: title, type: type, description: description, photo: photo, price: price, stock: stock,
+      inStock: !!d.inStock, forSale: !!d.forSale, section: section, neededDate: neededDate, discount: discount
+    };
+  }
+  function cleanCombo(d) {
+    const title = String(d.title || '').trim();
+    if (!title) throw E('Give the combo a title.');
+    if (title.length > 60) throw E('The title is too long (max 60 characters).');
+    const ids = Array.from(new Set(d.itemIds || []));
+    if (ids.length < 2) throw E('Pick at least 2 items for a combo.');
+    if (ids.length > 8) throw E('A combo can have at most 8 items.');
+    const mode = d.mode === 'fixed' ? 'fixed' : 'percent';
+    const value = d.value;
+    if (!Number.isInteger(value) || value < 0) throw E('Enter a valid combo price.');
+    if (mode === 'percent' && value > 100) throw E('The discount must be between 0 and 100 percent.');
+    return { title: title, itemIds: ids, mode: mode, value: value, section: String(d.section || '').trim().slice(0, 30) };
+  }
+
+  /* =====================================================================================
+   * create(db) → every action the app can do. Each one runs as one all-or-nothing transaction.
+   * ===================================================================================== */
+  function create(db, opts) {
+    opts = opts || {};
+    const now = opts.now || Date.now;
+    const rnd = opts.random || Math.random;
+    const dayOf = opts.dayOf || function (t) { return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); };
+
+    function genCard() {
+      let s = 'nl0550';
+      for (let i = 0; i < 16; i++) s += Math.floor(rnd() * 10);
+      return s;
+    }
+    function checkPin(u, pin) {
+      if (!/^\d{4}$/.test(String(pin || '')) || u.pinHash !== H(u.salt, 'pin', pin)) throw E('Wrong PIN.');
+    }
+    function ledger(t, user, delta, label, type, extra) {
+      const id = newId();
+      t.set('ledger', id, Object.assign({ id: id, user: user, delta: delta, label: label, type: type, ts: now(), where: 'balance' }, extra || {}));
+    }
+    function withInterest(u, t) {
+      const today = dayOf(t);
+      const days = today - (u.savingsDay == null ? today : u.savingsDay);
+      let s = u.savings || 0;
+      if (days > 0 && s > 0) s = Math.min(CFG.SAVINGS_CAP, Math.round(s * Math.pow(1 + CFG.RATE, days)));
+      return Object.assign({}, u, { savings: s, savingsDay: today });
+    }
+    async function need(t, col, id, msg) {
+      const d = await t.get(col, id);
+      if (!d) throw E(msg);
+      return d;
+    }
+
+    /* ----- account ----- */
+    async function register(p) {
+      const name = String(p.name || '').trim();
+      if (!name || name.length > 24) throw E('Please enter a name (max 24 characters).');
+      const code = String(p.code || '');
+      if (code.length < 4) throw E('Your login code needs at least 4 characters.');
+      if (!/^\d{4}$/.test(String(p.pin || ''))) throw E('Your PIN must be exactly 4 digits.');
+      return db.tx(async function (t) {
+        let card = null;
+        for (let i = 0; i < 25 && !card; i++) { const c = genCard(); if (!(await t.get('cards', c))) card = c; }
+        if (!card) throw E('Could not make a card number, please try again.');
+        const id = newId(), salt = newId() + newId(), ts = now();
+        t.set('users', id, {
+          id: id, name: name, card: card, salt: salt, codeHash: H(salt, 'code', code), pinHash: H(salt, 'pin', p.pin),
+          balance: CFG.START, savings: 0, savingsDay: dayOf(ts), debt: 0, slotsBought: 0, listedCount: 0, donationCount: 0,
+          holdings: {}, sections: [], shop: { name: name + "'s shop", lat: null, lng: null }, createdAt: ts
+        });
+        t.set('cards', card, { id: card, uid: id });
+        ledger(t, id, CFG.START, 'Welcome bonus', 'start');
+        return { uid: id, card: card };
+      });
+    }
+    async function login(card, code) {
+      const c = await db.get('cards', normCard(card));
+      const u = c && await db.get('users', c.uid);
+      if (!u || u.codeHash !== H(u.salt, 'code', String(code || ''))) throw E('That card number and code do not match.');
+      return u.id;
+    }
+    async function settle(me) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        const n = withInterest(u, now());
+        if (n.savings !== u.savings || n.savingsDay !== u.savingsDay) {
+          t.set('users', me, n);
+          if (n.savings > u.savings) {
+            ledger(t, me, n.savings - u.savings, 'Savings interest (' + Math.round(CFG.RATE * 100) + '% per day)', 'interest', { where: 'savings' });
+          }
+        }
+        return n;
+      });
+    }
+    async function changeName(me, name) {
+      name = String(name || '').trim();
+      if (!name || name.length > 24) throw E('Please enter a name (max 24 characters).');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        u.name = name; t.set('users', me, u);
+      });
+    }
+    async function changeCode(me, oldCode, newCode) {
+      newCode = String(newCode || '');
+      if (newCode.length < 4) throw E('Your login code needs at least 4 characters.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        if (u.codeHash !== H(u.salt, 'code', String(oldCode || ''))) throw E('Your current code is wrong.');
+        u.codeHash = H(u.salt, 'code', newCode); t.set('users', me, u);
+      });
+    }
+    async function changePin(me, oldPin, newPin) {
+      if (!/^\d{4}$/.test(String(newPin || ''))) throw E('Your new PIN must be exactly 4 digits.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, oldPin);
+        u.pinHash = H(u.salt, 'pin', newPin); t.set('users', me, u);
+      });
+    }
+    async function newCard(me, pin) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        let card = null;
+        for (let i = 0; i < 25 && !card; i++) { const c = genCard(); if (!(await t.get('cards', c))) card = c; }
+        if (!card) throw E('Could not make a card number, please try again.');
+        t.del('cards', u.card);
+        t.set('cards', card, { id: card, uid: me });
+        u.card = card; t.set('users', me, u);
+        return card;
+      });
+    }
+    async function setShop(me, s) {
+      const name = String(s.name || '').trim();
+      if (!name || name.length > 30) throw E('Give your shop a name (max 30 characters).');
+      let lat = s.lat, lng = s.lng;
+      if (lat == null || lng == null) { lat = null; lng = null; }
+      else if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180)) throw E('That place on the map is not valid.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        u.shop = { name: name, lat: lat, lng: lng };
+        t.set('users', me, u);
+      });
+    }
+    async function setSections(me, list) {
+      const clean = Array.from(new Set((list || []).map(function (s) { return String(s).trim().slice(0, 30); }).filter(Boolean))).slice(0, 20);
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        u.sections = clean; t.set('users', me, u);
+      });
+    }
+
+    /* ----- sending money ----- */
+    async function sendTx(t, o) {
+      const u = await need(t, 'users', o.from, 'Account not found.');
+      checkPin(u, o.pin);
+      const toUid = await o.resolve(t);
+      if (!toUid) throw E('That card number does not exist.');
+      if (toUid === o.from) throw E("You can't send bucks to yourself.");
+      const v = await need(t, 'users', toUid, 'That card number does not exist.');
+      if (!Number.isInteger(o.amount) || o.amount <= 0) throw E('Enter an amount.');
+      if (u.balance < o.amount) throw E("You don't have enough bucks.");
+      u.balance -= o.amount; v.balance += o.amount;
+      t.set('users', u.id, u); t.set('users', v.id, v);
+      ledger(t, u.id, -o.amount, o.labelFrom(v), o.type, { other: v.id });
+      ledger(t, v.id, o.amount, o.labelTo(u), o.type, { other: u.id });
+      return v;
+    }
+    function byCard(card) {
+      return async function (t) { const c = await t.get('cards', normCard(card)); return c && c.uid; };
+    }
+    async function transfer(me, pin, card, amount, note) {
+      const n = String(note || '').trim().slice(0, 60);
+      return db.tx(function (t) {
+        return sendTx(t, {
+          from: me, pin: pin, amount: amount, resolve: byCard(card), type: 'transfer',
+          labelFrom: function (v) { return 'Sent to ' + v.name + (n ? ' · ' + n : ''); },
+          labelTo: function (u) { return 'Received from ' + u.name + (n ? ' · ' + n : ''); }
+        });
+      });
+    }
+    async function payInPerson(me, pin, card, amount, what) {
+      const w = String(what || '').trim().slice(0, 60);
+      if (!w) throw E('Write down what was bought.');
+      return db.tx(function (t) {
+        return sendTx(t, {
+          from: me, pin: pin, amount: amount, resolve: byCard(card), type: 'payment',
+          labelFrom: function (v) { return 'Paid ' + v.name + ' in person · ' + w; },
+          labelTo: function (u) { return u.name + ' paid in person · ' + w; }
+        });
+      });
+    }
+    async function donate(me, pin, itemId, amount) {
+      return db.tx(function (t) {
+        let item = null;
+        return sendTx(t, {
+          from: me, pin: pin, amount: amount, type: 'donation',
+          resolve: async function (tt) {
+            item = await tt.get('items', itemId);
+            if (!item || item.kind !== 'donation') throw E('This donation is gone.');
+            return item.owner;
+          },
+          labelFrom: function (v) { return 'Donated to ' + v.name + ' · ' + item.title; },
+          labelTo: function (u) { return 'Donation from ' + u.name + ' · ' + item.title; }
+        });
+      });
+    }
+
+    /* ----- shop: items ----- */
+    async function createItem(me, d) {
+      const kind = d.kind === 'donation' ? 'donation' : 'item';
+      const it = cleanItem(d, kind);
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        if (kind === 'donation') {
+          if ((u.donationCount || 0) >= CFG.DONATION_MAX) throw E('You can have at most ' + CFG.DONATION_MAX + ' donations in your shop.');
+          u.donationCount = (u.donationCount || 0) + 1;
+        } else if (it.forSale) {
+          if ((u.listedCount || 0) >= slotLimit(u)) throw E('Your shop is full (' + slotLimit(u) + ' items). Take an item off sale or buy a slot.');
+          u.listedCount = (u.listedCount || 0) + 1;
+        }
+        const id = newId();
+        t.set('items', id, Object.assign({ id: id, owner: me, kind: kind, createdAt: now() }, it));
+        t.set('users', me, u);
+        return id;
+      });
+    }
+    async function updateItem(me, id, patch) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        const old = await need(t, 'items', id, 'That item is gone.');
+        if (old.owner !== me) throw E('That is not your item.');
+        const merged = cleanItem(Object.assign({}, old, patch), old.kind);
+        if (old.kind === 'item') {
+          if (!old.forSale && merged.forSale) {
+            if ((u.listedCount || 0) >= slotLimit(u)) throw E('Your shop is full (' + slotLimit(u) + ' items). Take an item off sale or buy a slot.');
+            u.listedCount = (u.listedCount || 0) + 1;
+          } else if (old.forSale && !merged.forSale) {
+            u.listedCount = Math.max(0, (u.listedCount || 0) - 1);
+          }
+        }
+        t.set('items', id, Object.assign({}, old, merged));
+        t.set('users', me, u);
+      });
+    }
+    async function deleteItem(me, id) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        const it = await need(t, 'items', id, 'That item is gone.');
+        if (it.owner !== me) throw E('That is not your item.');
+        if (it.kind === 'donation') u.donationCount = Math.max(0, (u.donationCount || 0) - 1);
+        else if (it.forSale) u.listedCount = Math.max(0, (u.listedCount || 0) - 1);
+        t.del('items', id); t.set('users', me, u);
+      });
+    }
+    async function buySlot(me, pin) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        if (u.balance < CFG.SLOT_PRICE) throw E("You don't have enough bucks for a slot.");
+        u.balance -= CFG.SLOT_PRICE; u.slotsBought = (u.slotsBought || 0) + 1;
+        t.set('users', me, u);
+        ledger(t, me, -CFG.SLOT_PRICE, 'Bought an extra shop slot', 'slot');
+        return slotLimit(u);
+      });
+    }
+
+    /* ----- shop: combos ----- */
+    async function checkComboItems(t, me, ids) {
+      for (let i = 0; i < ids.length; i++) {
+        const it = await t.get('items', ids[i]);
+        if (!it || it.owner !== me || it.kind !== 'item') throw E('A combo can only hold your own items.');
+      }
+    }
+    async function createCombo(me, d) {
+      const c = cleanCombo(d);
+      return db.tx(async function (t) {
+        await need(t, 'users', me, 'Account not found.');
+        await checkComboItems(t, me, c.itemIds);
+        const id = newId();
+        t.set('combos', id, Object.assign({ id: id, owner: me, createdAt: now() }, c));
+        return id;
+      });
+    }
+    async function updateCombo(me, id, patch) {
+      return db.tx(async function (t) {
+        const old = await need(t, 'combos', id, 'That combo is gone.');
+        if (old.owner !== me) throw E('That is not your combo.');
+        const c = cleanCombo(Object.assign({}, old, patch));
+        await checkComboItems(t, me, c.itemIds);
+        t.set('combos', id, Object.assign({}, old, c));
+      });
+    }
+    async function deleteCombo(me, id) {
+      return db.tx(async function (t) {
+        const old = await need(t, 'combos', id, 'That combo is gone.');
+        if (old.owner !== me) throw E('That is not your combo.');
+        t.del('combos', id);
+      });
+    }
+
+    /* ----- buying and the confirmations ----- */
+    function stamp(o, status, extra) {
+      o.status = status; o.updatedAt = now();
+      o.history = (o.history || []).concat([{ status: status, ts: now() }]);
+      return Object.assign(o, extra || {});
+    }
+    async function buy(me, pin, p) {
+      const qty = Math.floor(p.qty || 1);
+      if (qty < 1 || qty > 99) throw E('Pick a quantity between 1 and 99.');
+      return db.tx(async function (t) {
+        const b = await need(t, 'users', me, 'Account not found.');
+        checkPin(b, pin);
+        let owner, unit, title, docs = [];
+        if (p.comboId) {
+          const c = await need(t, 'combos', p.comboId, 'This combo is gone.');
+          for (let i = 0; i < c.itemIds.length; i++) docs.push(await t.get('items', c.itemIds[i]));
+          const map = {};
+          docs.forEach(function (d) { if (d) map[d.id] = d; });
+          const info = comboInfo(c, map);
+          if (!info.available) throw E(info.reason || 'This combo is not available.');
+          docs.forEach(function (d) { if (d.stock < qty) throw E(d.title + ' has only ' + d.stock + ' left.'); });
+          owner = c.owner; unit = info.price; title = c.title;
+        } else {
+          const it = await need(t, 'items', p.itemId, 'This item is gone.');
+          if (it.kind !== 'item' || !it.forSale) throw E('This item is not for sale right now.');
+          if (!it.inStock || it.stock < 1) throw E('This item is out of stock.');
+          if (it.stock < qty) throw E('Only ' + it.stock + ' left in stock.');
+          docs = [it]; owner = it.owner; unit = finalPrice(it); title = it.title;
+        }
+        if (owner === me) throw E("You can't buy from your own shop.");
+        const s = await need(t, 'users', owner, 'The seller was not found.');
+        const total = unit * qty;
+        if (b.balance < total) throw E("You don't have enough bucks.");
+        b.balance -= total;
+        docs.forEach(function (d) { d.stock -= qty; t.set('items', d.id, d); });
+        const oid = newId(), ts = now();
+        t.set('orders', oid, {
+          id: oid, buyer: me, seller: owner, buyerName: b.name, sellerName: s.name,
+          kind: p.comboId ? 'combo' : 'item', refId: p.comboId || p.itemId, title: title,
+          lines: docs.map(function (d) { return { itemId: d.id, title: d.title, qty: 1 }; }),
+          qty: qty, unit: unit, total: total, status: 'awaiting_seller', createdAt: ts, updatedAt: ts,
+          history: [{ status: 'awaiting_seller', ts: ts }]
+        });
+        t.set('users', me, b);
+        ledger(t, me, -total, 'Bought ' + title + (qty > 1 ? ' ×' + qty : '') + ' (held until confirmed)', 'buy', { ref: oid });
+        return oid;
+      });
+    }
+    async function refundTx(t, o, b, itemDocs, restock, status, reason) {
+      b.balance += o.total;
+      if (restock) {
+        itemDocs.forEach(function (d, i) {
+          if (d) { d.stock += (o.lines[i].qty || 1) * o.qty; t.set('items', d.id, d); }
+        });
+      }
+      stamp(o, status, reason ? { reason: reason } : {});
+      t.set('orders', o.id, o); t.set('users', b.id, b);
+      ledger(t, b.id, o.total, 'Refund: ' + o.title, 'refund', { ref: o.id });
+    }
+    async function loadOrderParts(t, o) {
+      const b = await need(t, 'users', o.buyer, 'The buyer was not found.');
+      const docs = [];
+      for (let i = 0; i < o.lines.length; i++) docs.push(await t.get('items', o.lines[i].itemId));
+      return { b: b, docs: docs };
+    }
+    async function sellerAnswer(me, orderId, accept) {
+      return db.tx(async function (t) {
+        const o = await need(t, 'orders', orderId, 'That order is gone.');
+        if (o.seller !== me) throw E('That is not your order.');
+        if (o.status !== 'awaiting_seller') throw E('That order was already answered.');
+        if (accept) { stamp(o, 'accepted'); t.set('orders', orderId, o); return; }
+        const parts = await loadOrderParts(t, o);
+        await refundTx(t, o, parts.b, parts.docs, true, 'declined');
+      });
+    }
+    async function cancelOrder(me, orderId) {
+      return db.tx(async function (t) {
+        const o = await need(t, 'orders', orderId, 'That order is gone.');
+        if (o.buyer !== me) throw E('That is not your order.');
+        if (o.status !== 'awaiting_seller') throw E('The seller already answered, so you can no longer cancel.');
+        const parts = await loadOrderParts(t, o);
+        await refundTx(t, o, parts.b, parts.docs, true, 'cancelled');
+      });
+    }
+    async function buyerReceived(me, orderId, received) {
+      return db.tx(async function (t) {
+        const o = await need(t, 'orders', orderId, 'That order is gone.');
+        if (o.buyer !== me) throw E('That is not your order.');
+        if (o.status !== 'accepted') throw E('This order is not waiting for your confirmation.');
+        if (received) {
+          const s = await need(t, 'users', o.seller, 'The seller was not found.');
+          s.balance += o.total;
+          stamp(o, 'completed');
+          t.set('orders', orderId, o); t.set('users', s.id, s);
+          ledger(t, s.id, o.total, 'Sold ' + o.title + ' to ' + o.buyerName, 'sale', { ref: o.id });
+        } else {
+          const b = await need(t, 'users', me, 'Account not found.');
+          await refundTx(t, o, b, [], false, 'refunded', 'not_received');
+        }
+      });
+    }
+
+    /* ----- savings (needs a witness), loan ----- */
+    function validateBank(u, kind, amount) {
+      if (!Number.isInteger(amount) || amount <= 0) throw E('Enter an amount.');
+      if (kind === 'deposit') {
+        if (u.balance < amount) throw E("You don't have enough bucks.");
+        if (u.savings + amount > CFG.SAVINGS_CAP) throw E('Savings can hold at most ' + fmt(CFG.SAVINGS_CAP) + ' bucks. You can add ' + fmt(Math.max(0, CFG.SAVINGS_CAP - u.savings)) + ' more.');
+      } else if (u.savings < amount) throw E('You only have ' + fmt(u.savings) + ' bucks in savings.');
+    }
+    async function requestBank(me, pin, kind, amount, witnessCard) {
+      if (kind !== 'deposit' && kind !== 'withdraw') throw E('Pick deposit or withdraw.');
+      return db.tx(async function (t) {
+        const raw = await need(t, 'users', me, 'Account not found.');
+        checkPin(raw, pin);
+        const c = await t.get('cards', normCard(witnessCard));
+        const w = c && await t.get('users', c.uid);
+        if (!w) throw E("The witness's card number does not exist.");
+        if (w.id === me) throw E('You need another person as witness.');
+        validateBank(withInterest(raw, now()), kind, amount);
+        const id = newId(), ts = now();
+        t.set('requests', id, {
+          id: id, user: me, userName: raw.name, witness: w.id, witnessName: w.name,
+          kind: kind, amount: amount, status: 'pending', createdAt: ts, updatedAt: ts
+        });
+        return id;
+      });
+    }
+    async function answerBank(me, pin, reqId, approve) {
+      return db.tx(async function (t) {
+        const r = await need(t, 'requests', reqId, 'That request is gone.');
+        if (r.witness !== me) throw E('You are not the witness of this request.');
+        if (r.status !== 'pending') throw E('That request was already answered.');
+        const w = await need(t, 'users', me, 'Account not found.');
+        if (approve) checkPin(w, pin);
+        const raw = await need(t, 'users', r.user, 'The account was not found.');
+        r.updatedAt = now();
+        if (!approve) { r.status = 'rejected'; t.set('requests', r.id, r); return; }
+        const u = withInterest(raw, now());
+        validateBank(u, r.kind, r.amount);
+        if (r.kind === 'deposit') { u.balance -= r.amount; u.savings += r.amount; }
+        else { u.balance += r.amount; u.savings -= r.amount; }
+        r.status = 'approved';
+        t.set('users', u.id, u); t.set('requests', r.id, r);
+        ledger(t, u.id, r.kind === 'deposit' ? -r.amount : r.amount,
+          (r.kind === 'deposit' ? 'Put in savings' : 'Took out of savings') + ' · witness ' + w.name, 'savings', { ref: r.id });
+      });
+    }
+    async function cancelBank(me, reqId) {
+      return db.tx(async function (t) {
+        const r = await need(t, 'requests', reqId, 'That request is gone.');
+        if (r.user !== me) throw E('That is not your request.');
+        if (r.status !== 'pending') throw E('That request was already answered.');
+        r.status = 'cancelled'; r.updatedAt = now(); t.set('requests', r.id, r);
+      });
+    }
+    async function borrow(me, pin, amount) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        if (!Number.isInteger(amount) || amount <= 0) throw E('Enter an amount.');
+        if (u.debt + amount > CFG.LOAN_MAX) throw E('The bank lends ' + fmt(CFG.LOAN_MAX) + ' bucks at most. You can still borrow ' + fmt(CFG.LOAN_MAX - u.debt) + '.');
+        u.debt += amount; u.balance += amount;
+        t.set('users', me, u);
+        ledger(t, me, amount, 'Borrowed from the bank', 'loan');
+      });
+    }
+    async function repay(me, pin, amount) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        if (!Number.isInteger(amount) || amount <= 0) throw E('Enter an amount.');
+        if (amount > u.debt) throw E('You only owe ' + fmt(u.debt) + ' bucks.');
+        if (amount > u.balance) throw E("You don't have enough bucks.");
+        u.debt -= amount; u.balance -= amount;
+        t.set('users', me, u);
+        ledger(t, me, -amount, 'Paid back the bank', 'loan');
+      });
+    }
+
+    /* ----- investing ----- */
+    async function trade(me, pin, companyId, qty, side) {
+      qty = Math.floor(qty);
+      if (!(qty >= 1 && qty <= 9999)) throw E('Pick how many shares.');
+      const c = COMPANIES.find(function (x) { return x.id === companyId; });
+      if (!c) throw E('Unknown company.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        const price = Market.price(companyId, now()), value = price * qty;
+        const h = (u.holdings || {})[companyId] || { shares: 0, spent: 0 };
+        if (side === 'buy') {
+          if (u.balance < value) throw E("You don't have enough bucks.");
+          u.balance -= value; h.shares += qty; h.spent += value;
+        } else {
+          if (h.shares < qty) throw E('You only own ' + h.shares + ' shares.');
+          h.spent -= Math.round(h.spent * qty / h.shares); h.shares -= qty; u.balance += value;
+        }
+        u.holdings = Object.assign({}, u.holdings);
+        if (h.shares > 0) u.holdings[companyId] = h; else delete u.holdings[companyId];
+        t.set('users', me, u);
+        ledger(t, me, side === 'buy' ? -value : value,
+          (side === 'buy' ? 'Bought ' : 'Sold ') + qty + ' ' + c.name + ' share' + (qty > 1 ? 's' : '') + ' at ' + fmt(price), 'invest');
+        return price;
+      });
+    }
+
+    return {
+      register: register, login: login, settle: settle, changeName: changeName, changeCode: changeCode,
+      changePin: changePin, newCard: newCard, setShop: setShop, setSections: setSections,
+      transfer: transfer, payInPerson: payInPerson, donate: donate,
+      createItem: createItem, updateItem: updateItem, deleteItem: deleteItem, buySlot: buySlot,
+      createCombo: createCombo, updateCombo: updateCombo, deleteCombo: deleteCombo,
+      buy: buy, sellerAnswer: sellerAnswer, cancelOrder: cancelOrder, buyerReceived: buyerReceived,
+      requestBank: requestBank, answerBank: answerBank, cancelBank: cancelBank, borrow: borrow, repay: repay,
+      buyShares: function (me, pin, id, q) { return trade(me, pin, id, q, 'buy'); },
+      sellShares: function (me, pin, id, q) { return trade(me, pin, id, q, 'sell'); }
+    };
+  }
+
+  const out = {
+    create: create, CFG: CFG, COMPANIES: COMPANIES, Market: Market, fmt: fmt, parseBucks: parseBucks,
+    normCard: normCard, fmtCard: fmtCard, finalPrice: finalPrice, comboInfo: comboInfo, slotLimit: slotLimit, sha256: sha256
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = out;
+  else root.BucksCore = out;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+/* ===== Part 1: basics, start screen, home ===== */
+const Core = window.BucksCore, BDB = window.BucksDB;
+const { CFG, fmt, parseBucks, fmtCard, normCard, finalPrice, comboInfo, slotLimit, Market, COMPANIES } = Core;
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const IC = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  shop: '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 016 0"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  bell: '<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15L6 17z"/><path d="M10 21a2 2 0 004 0"/>',
+  gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
+};
+
+let db, api, lastRunOk = false, pinCtx = null;
+const seenMem = {};
+const S = { notifOpen: false, seenBefore: 0, grace: Date.now() + 6000, uid: null, start: 'welcome', tab: 'home', shop: null, shopSub: 'shops', view: 'grid', mySub: 'items', hist: 'all', newCard: null };
+const D = { users: {}, items: {}, combos: {}, orders: {}, requests: {}, ledger: [], ready: {} };
+let subs = [], busy = false, deferred = false, formPhoto = '';
+
+try { S.uid = localStorage.getItem('bucks-uid') || null; } catch (e) { /* private mode */ }
+
+/* ---------- small ui helpers ---------- */
+function toast(msg, kind) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), kind === 'err' ? 5200 : 3800);
+}
+function dialog(html, onOpen) {
+  pinCtx = null;
+  const d = $('#dlg');
+  d.innerHTML = '<div class="modal">' + html + '</div>';
+  d.classList.add('open');
+  if (onOpen) onOpen(d);
+  const f = d.querySelector('[data-focus]');
+  if (f) setTimeout(() => f.focus(), 60);
+}
+function closeDlg() {
+  pinCtx = null;
+  const d = $('#dlg');
+  d.classList.remove('open'); d.innerHTML = '';
+  formPhoto = '';
+}
+async function run(fn, okMsg, keepOpen) {
+  lastRunOk = false;
+  if (busy) return;
+  busy = true;
+  try {
+    const r = await fn();
+    lastRunOk = true;
+    if (!keepOpen) closeDlg();
+    if (okMsg) toast(okMsg, 'good');
+    return r;
+  } catch (e) {
+    toast(e && e.userFacing ? e.message : 'Something went wrong. Please try again.', 'err');
+    if (!(e && e.userFacing)) console.error(e);
+  } finally { busy = false; }
+}
+
+/* ---------- PIN keypad: first you see what you are about to do, then you tap the PIN on 1-9 and 0 ---------- */
+function askPin(o) {
+  dialog('<h2>' + esc(o.title || 'Enter your PIN') + '</h2>' +
+    '<div class="sumbox"><div class="tiny muted">' + (o.lead || 'You are about to') + '</div><div class="sumtitle">' + o.action + '</div>' + (o.detail ? '<div class="small muted" style="margin-top:6px">' + o.detail + '</div>' : '') + '</div>' +
+    '<div class="pindots" id="pindots"><i></i><i></i><i></i><i></i></div>' +
+    '<div class="keypad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => '<button class="key" data-act="pk" data-k="' + k + '">' + k + '</button>').join('') +
+    '<button class="key alt" data-act="pk" data-k="clear">Clear</button><button class="key" data-act="pk" data-k="0">0</button><button class="key alt" data-act="pk" data-k="back" aria-label="Delete">⌫</button></div>' +
+    '<button class="btn ghost block" style="margin-top:14px" data-act="close">Cancel</button>');
+  pinCtx = { digits: '', locked: false, onDone: o.onDone, okMsg: o.okMsg, keepOpen: !!o.keepOpen, after: o.after };
+}
+function pinTwice(o) {
+  askPin({ title: o.title, action: o.action, detail: o.detail || 'Choose 4 digits.', keepOpen: true, onDone: (p1) => {
+    askPin({ title: 'Repeat your PIN', action: o.action, detail: 'Enter the same 4 digits once more.', keepOpen: !!o.keepOpen, okMsg: o.okMsg, onDone: async (p2) => {
+      if (p1 !== p2) { toast('The two PINs are not the same. Try again.', 'err'); pinTwice(o); return; }
+      await o.onBoth(p1);
+    } });
+  } });
+}
+function updateDots() {
+  const d = document.querySelectorAll('#pindots i');
+  d.forEach((el, i) => el.classList.toggle('on', !!pinCtx && i < pinCtx.digits.length));
+}
+function pk(k) {
+  const c = pinCtx;
+  if (!c || c.locked) return;
+  if (k === 'back') c.digits = c.digits.slice(0, -1);
+  else if (k === 'clear') c.digits = '';
+  else if (/^\d$/.test(k) && c.digits.length < 4) c.digits += k;
+  updateDots();
+  if (c.digits.length === 4) submitPin();
+}
+async function submitPin() {
+  const ctx = pinCtx; if (!ctx) return;
+  ctx.locked = true;
+  await new Promise((r) => setTimeout(r, 140));
+  await run(() => ctx.onDone(ctx.digits), ctx.okMsg, ctx.keepOpen);
+  if (pinCtx !== ctx) return;           /* the dialog closed, or the next keypad step opened */
+  if (!lastRunOk) {
+    ctx.digits = ''; ctx.locked = false; updateDots();
+    const el = $('#pindots'); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  } else if (ctx.after) ctx.after();
+}
+const sumLine = (html) => html;
+
+const v = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+const amtField = (id, label) => '<label class="field"><span>' + (label || 'Amount (bucks)') + '</span><input id="' + (id || 'f_amt') + '" class="input" inputmode="decimal" placeholder="0" autocomplete="off"></label>';
+const cardField = (id, label) => '<label class="field"><span>' + (label || 'Card number') + '</span><input id="' + (id || 'f_card') + '" data-fmt="card" class="input cardnum" placeholder="nl0550 0000 0000 0000 0000" autocomplete="off" autocapitalize="off" spellcheck="false"></label>';
+const actions = (cancel, main, act, extra) => '<div class="actions"><button class="btn ghost" data-act="close">' + cancel + '</button><button class="btn primary" data-act="' + act + '" ' + (extra || '') + '>' + main + '</button></div>';
+const B = (c) => '<b>' + fmt(c) + '</b>';
+const initial = (s) => esc((String(s || '?').trim()[0] || '?').toUpperCase());
+const me = () => D.users[S.uid];
+const others = () => Object.values(D.users).filter((u) => u.id !== S.uid);
+function when(ts) {
+  const d = new Date(ts), n = new Date();
+  const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === n.toDateString()) return 'Today ' + hm;
+  const y = new Date(n.getTime() - 86400000);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday ' + hm;
+  return d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + hm;
+}
+function dateNice(s) { const d = new Date(s + 'T12:00:00'); return isNaN(d) ? s : d.toLocaleDateString([], { day: 'numeric', month: 'short' }); }
+function spark(vals, w, h) {
+  w = w || 90; h = h || 30;
+  const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = (mx - mn) || 1;
+  const pts = vals.map((x, i) => (i / ((vals.length - 1) || 1) * w).toFixed(1) + ',' + (h - 2 - ((x - mn) / rg) * (h - 4)).toFixed(1)).join(' ');
+  const up = vals[vals.length - 1] >= vals[0];
+  return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><polyline fill="none" stroke="' + (up ? 'var(--green)' : 'var(--red)') + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/></svg>';
+}
+
+/* ---------- live data + notifications ---------- */
+const seen = { orders: {}, requests: {}, ledger: {} }, primed = {};
+function startSubs() {
+  subs.forEach((u) => u()); subs = [];
+  ['users', 'items', 'combos', 'orders', 'requests'].forEach((c) => {
+    subs.push(db.sub(c, (rows) => {
+      D[c] = {}; rows.forEach((r) => { D[c][r.id] = r; });
+      D.ready[c] = true; notify(c); schedule(true);
+    }));
+  });
+  if (S.uid) {
+    subs.push(db.sub('ledger', (rows) => {
+      D.ledger = rows.sort((a, b) => b.ts - a.ts);
+      D.ready.ledger = true; notify('ledger'); schedule(true);
+    }, { where: ['user', '==', S.uid] }));
+  }
+}
+function notify(c) {
+  if (!S.uid) return;
+  if (c === 'orders') {
+    Object.values(D.orders).forEach((o) => {
+      const prev = seen.orders[o.id]; seen.orders[o.id] = o.updatedAt;
+      if (!primed.orders || prev === o.updatedAt) return;
+      if (o.seller === S.uid) {
+        if (o.status === 'awaiting_seller') toast(o.buyerName + ' wants to buy ' + o.title + '. Confirm the sale!', 'good');
+        else if (o.status === 'refunded') toast(o.buyerName + ' did not receive ' + o.title + ' · refunded', 'err');
+        else if (o.status === 'completed') toast(o.buyerName + ' got ' + o.title + '. +' + fmt(o.total) + ' bucks!', 'good');
+        else if (o.status === 'cancelled') toast(o.buyerName + ' cancelled ' + o.title);
+      } else if (o.buyer === S.uid) {
+        if (o.status === 'accepted') toast(o.sellerName + ' confirmed ' + o.title + '. Confirm when you receive it.', 'good');
+        else if (o.status === 'declined') toast(o.sellerName + ' declined ' + o.title + '. You got your bucks back.', 'err');
+      }
+    });
+    primed.orders = true;
+  } else if (c === 'requests') {
+    Object.values(D.requests).forEach((r) => {
+      const prev = seen.requests[r.id]; seen.requests[r.id] = r.updatedAt;
+      if (!primed.requests || prev === r.updatedAt) return;
+      if (r.witness === S.uid && r.status === 'pending') toast(r.userName + ' needs you as witness: ' + (r.kind === 'deposit' ? 'put in ' : 'take out ') + fmt(r.amount) + ' bucks', 'good');
+      if (r.user === S.uid && r.status === 'approved') toast(r.witnessName + ' approved your savings ' + r.kind, 'good');
+      if (r.user === S.uid && r.status === 'rejected') toast(r.witnessName + ' said no to your savings ' + r.kind, 'err');
+    });
+    primed.requests = true;
+  } else if (c === 'ledger') {
+    D.ledger.forEach((l) => {
+      const was = seen.ledger[l.id]; seen.ledger[l.id] = 1;
+      if (!primed.ledger || was) return;
+      if (l.delta > 0 && ['transfer', 'donation', 'payment'].indexOf(l.type) >= 0) toast('+' + fmt(l.delta) + ' bucks · ' + l.label, 'good');
+    });
+    primed.ledger = true;
+  }
+}
+let pendingRender = false, pendingHard = false;
+/* schedule(true) = a live update from the database: wait if somebody is typing.
+ * schedule() = the person tapped something: always redraw right away. */
+function schedule(soft) {
+  if (!soft) pendingHard = true;
+  if (pendingRender) return;
+  pendingRender = true;
+  requestAnimationFrame(() => { pendingRender = false; const hard = pendingHard; pendingHard = false; render(!hard); });
+}
+document.addEventListener('focusout', () => { if (deferred) { deferred = false; setTimeout(() => schedule(true), 80); } });
+
+function render(soft) {
+  const ae = document.activeElement;
+  if (soft && ae && ae.closest && ae.closest('#app, #sheet') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'range') { deferred = true; return; }
+  const app = $('#app');
+  if (!D.ready.users) { app.innerHTML = '<div class="hero"><h1>Bucks</h1><p class="muted">Loading…</p></div>'; return; }
+  const u = me();
+  if (S.uid && !u) {
+    if (Date.now() < S.grace) { app.innerHTML = '<div class="hero"><h1>Bucks</h1><p class="muted">Loading…</p></div>'; setTimeout(schedule, 300); return; }
+    logout(); return;
+  }
+  if (u && S.start === 'card' && S.newCard) { document.body.classList.add('nobar'); renderStart(); renderSheetFor(null); return; }
+  document.body.classList.toggle('nobar', !u);
+  if (!u) { renderStart(); renderSheetFor(null); return; }
+  renderApp(u);
+  renderSheetFor(S.shop);
+}
+
+/* ---------- start screen ---------- */
+function renderStart() {
+  const app = $('#app');
+  if (S.start === 'card' && S.newCard) {
+    app.innerHTML = '<div class="hero"><div class="bankcard"><div class="chipicon"></div><div class="num">' + esc(fmtCard(S.newCard)) + '</div><div class="small">Your new card · 100 bucks to start</div></div>' +
+      '<h2>Your card is ready!</h2><p class="muted" style="margin:6px 0 18px">This is your card number. Friends need it to send you bucks. You log in with it and your code.</p>' +
+      '<button class="btn primary block" data-act="enter">Let\'s go</button></div>';
+    return;
+  }
+  if (S.start === 'register') {
+    app.innerHTML = '<div class="hero"><button class="btn ghost sm" style="align-self:flex-start;margin-bottom:14px" data-act="startBack">← Back</button><h1>Make your card</h1>' +
+      '<p class="muted">You get a card number and 100 bucks.</p>' +
+      '<label class="field"><span>Your name</span><input id="r_name" class="input" maxlength="24" autocomplete="off"></label>' +
+      '<label class="field"><span>Login code (at least 4 letters or numbers)</span><input id="r_code" class="input" type="password" autocomplete="new-password"></label>' +
+      '<button class="btn primary block" style="margin-top:20px" data-act="doRegister">Next: choose a PIN</button></div>';
+    return;
+  }
+  if (S.start === 'login') {
+    app.innerHTML = '<div class="hero"><button class="btn ghost sm" style="align-self:flex-start;margin-bottom:14px" data-act="startBack">← Back</button><h1>Welcome back</h1>' +
+      cardField('l_card') + '<label class="field"><span>Login code</span><input id="l_code" class="input" type="password" autocomplete="current-password"></label>' +
+      '<button class="btn primary block" style="margin-top:20px" data-act="doLogin">Log in</button></div>';
+    return;
+  }
+  app.innerHTML = '<div class="hero"><div class="bankcard"><div class="chipicon"></div><div class="num">nl0550 •••• •••• •••• ••••</div><div class="small">Bucks · household bank</div></div>' +
+    '<h1>Bucks</h1><p class="muted" style="margin:6px 0 22px">Your own money, shop and bank. You don\'t have a card yet.</p>' +
+    '<button class="btn primary block" data-act="goRegister">Get my card</button>' +
+    '<button class="btn ghost block" style="margin-top:10px" data-act="goLogin">I already have a card</button>' +
+    (db && db.mode === 'demo' ? '<p class="tiny muted" style="margin-top:22px;text-align:center">Demo mode: everything stays on this device until live sync is set up.</p>' : '') + '</div>';
+}
+async function afterLogin(uid) {
+  S.uid = uid; S.start = 'welcome'; S.grace = Date.now() + 6000;
+  try { localStorage.setItem('bucks-uid', uid); } catch (e) { /* ignore */ }
+  primed.orders = primed.requests = primed.ledger = false; seen.orders = {}; seen.requests = {}; seen.ledger = {};
+  startSubs();
+  try { await api.settle(uid); } catch (e) { console.error(e); }
+}
+function logout() {
+  S.uid = null; S.tab = 'home'; S.shop = null; S.start = 'welcome'; S.notifOpen = false; D.ledger = [];
+  try { localStorage.removeItem('bucks-uid'); } catch (e) { /* ignore */ }
+  startSubs(); closeDlg(); schedule();
+}
+
+/* ---------- app shell ---------- */
+function todoCount(uid) {
+  let n = 0;
+  Object.values(D.orders).forEach((o) => {
+    if (o.seller === uid && o.status === 'awaiting_seller') n++;
+    if (o.buyer === uid && o.status === 'accepted') n++;
+  });
+  Object.values(D.requests).forEach((r) => { if (r.witness === uid && r.status === 'pending') n++; });
+  return n;
+}
+/* ---------- notifications: built from the live data, so they are the same on every phone ---------- */
+function seenAt(uid) { try { return parseInt(localStorage.getItem('bucks-seen-' + uid), 10) || 0; } catch (e) { return seenMem[uid] || 0; } }
+function markSeen(uid) { const t = Date.now(); seenMem[uid] = t; try { localStorage.setItem('bucks-seen-' + uid, String(t)); } catch (e) { /* ignore */ } }
+function computeNotifs(uid) {
+  const out = [];
+  Object.values(D.orders).forEach((o) => {
+    const q = o.title + (o.qty > 1 ? ' ×' + o.qty : '');
+    if (o.seller === uid) {
+      if (o.status === 'awaiting_seller') out.push({ id: 'o' + o.id, ts: o.updatedAt, kind: 'todo', tab: 'conf', text: o.buyerName + ' wants to buy ' + q + '. Confirm the sale.' });
+      else if (o.status === 'refunded') out.push({ id: 'o' + o.id, ts: o.updatedAt, kind: 'bad', tab: 'conf', text: o.buyerName + ' did not receive ' + q + '. They got a refund.' });
+      else if (o.status === 'cancelled') out.push({ id: 'o' + o.id, ts: o.updatedAt, kind: 'info', tab: 'conf', text: o.buyerName + ' cancelled ' + q + '.' });
+    } else if (o.buyer === uid) {
+      if (o.status === 'accepted') out.push({ id: 'o' + o.id, ts: o.updatedAt, kind: 'todo', tab: 'conf', text: o.sellerName + ' confirmed ' + q + '. Confirm when you receive it.' });
+      else if (o.status === 'declined') out.push({ id: 'o' + o.id, ts: o.updatedAt, kind: 'bad', tab: 'conf', text: o.sellerName + ' declined ' + q + '. You got your bucks back.' });
+    }
+  });
+  Object.values(D.requests).forEach((r) => {
+    const what = (r.kind === 'deposit' ? 'put ' : 'take ') + fmt(r.amount) + ' bucks ' + (r.kind === 'deposit' ? 'in' : 'out of') + ' savings';
+    if (r.witness === uid && r.status === 'pending') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'todo', tab: 'home', text: r.userName + ' needs you as witness to ' + what + '. Use PIN input.' });
+    else if (r.user === uid && r.status === 'approved') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'good', tab: 'hist', text: r.witnessName + ' approved your savings ' + r.kind + '.' });
+    else if (r.user === uid && r.status === 'rejected') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'bad', tab: 'home', text: r.witnessName + ' said no to your savings ' + r.kind + '.' });
+  });
+  D.ledger.forEach((l) => {
+    if (l.delta > 0 && ['transfer', 'donation', 'payment', 'sale', 'refund'].indexOf(l.type) >= 0) out.push({ id: 'l' + l.id, ts: l.ts, kind: 'good', tab: 'hist', text: '+' + fmt(l.delta) + ' bucks · ' + l.label });
+  });
+  return out.sort((a, b) => b.ts - a.ts).slice(0, 30);
+}
+function bellHtml(u) {
+  const list = computeNotifs(u.id), seen = S.notifOpen ? Infinity : seenAt(u.id);
+  const fresh = list.filter((n) => n.ts > seen).length;
+  const before = S.seenBefore || 0;
+  const panel = S.notifOpen ? '<div class="notifpanel"><div class="row sp" style="padding:12px 16px 4px"><h3>Notifications</h3><button class="btn sm ghost" data-act="bell">Close</button></div>' +
+    (list.length ? list.map((n) => '<div class="notif ' + (n.ts > before ? 'new' : '') + '" data-act="notifGo" data-tab="' + n.tab + '"><span class="dot ' + n.kind + '"></span><div class="grow"><div>' + esc(n.text) + '</div><div class="tiny muted">' + when(n.ts) + '</div></div></div>').join('') : '<p class="empty">Nothing yet. News about your orders, savings and bucks shows up here.</p>') + '</div>' : '';
+  return '<header class="topbar"><div class="brand">Bucks</div><button class="bell' + (S.notifOpen ? ' on' : '') + '" data-act="bell" aria-label="Notifications"><svg viewBox="0 0 24 24">' + IC.bell + '</svg>' + (fresh ? '<span class="badge">' + (fresh > 9 ? '9+' : fresh) + '</span>' : '') + '</button></header>' + panel;
+}
+function renderApp(u) {
+  const tabs = [['home', 'Home', 'home'], ['shop', 'Buy/Sell', 'shop'], ['conf', 'Confirm', 'check'], ['hist', 'History', 'clock'], ['pay', 'Payment', 'card'], ['set', 'Settings', 'gear']];
+  const todo = todoCount(u.id);
+  const views = { home: viewHome, shop: viewShop, conf: viewConf, hist: viewHist, pay: viewPay, set: viewSettings };
+  $('#app').innerHTML = bellHtml(u) + '<div class="wrap" id="view">' + views[S.tab](u) + '</div><nav class="tabbar">' +
+    tabs.map((t) => '<button class="' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"><svg viewBox="0 0 24 24">' + IC[t[2]] + '</svg>' + t[1] +
+      (t[0] === 'conf' && todo ? '<span class="badge">' + todo + '</span>' : '') + '</button>').join('') + '</nav>';
+}
+
+/* ---------- HOME ---------- */
+function holdingsValue(u) {
+  let t = 0; const now = Date.now();
+  Object.keys(u.holdings || {}).forEach((id) => { t += u.holdings[id].shares * Market.price(id, now); });
+  return t;
+}
+function viewHome(u) {
+  const pendingW = Object.values(D.requests).filter((r) => r.witness === u.id && r.status === 'pending').length;
+  const now = Date.now(), hv = holdingsValue(u);
+  const rows = COMPANIES.map((c) => {
+    const h = Market.history(c.id, now, 24), p = h[h.length - 1], first = h[0], ch = (p / first - 1) * 100;
+    const own = (u.holdings || {})[c.id];
+    return '<div class="li" data-act="company" data-id="' + c.id + '" style="cursor:pointer"><div class="grow"><b>' + esc(c.name) + '</b>' + (own ? ' <span class="chip green">' + own.shares + ' owned</span>' : '') + '<div class="tiny muted">' + esc(c.sector) + '</div></div>' +
+      spark(h, 70, 26) + '<div style="text-align:right;min-width:74px"><b>' + fmt(p) + '</b><div class="tiny ' + (ch >= 0 ? 'pos' : 'neg') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</div></div></div>';
+  }).join('');
+  const nxt = Math.max(0, Market.nextChange(now) - now);
+  return '<div class="stack">' +
+    (db.mode === 'demo' ? '<div class="note">Demo mode: your data stays on this device. <a href="#" data-act="goLive" style="color:inherit;font-weight:800">Set up live sync</a> to share it between phones.</div>' : '') +
+    '<div class="bankcard"><div class="row sp"><div class="row" style="gap:12px;position:relative;z-index:1"><div class="chipicon"></div><svg class="contactless" viewBox="0 0 24 24"><path d="M8 8a6 6 0 010 8M12 5.5a10 10 0 010 13M16 3a14 14 0 010 18"/></svg></div><span class="wordmark">BUCKS</span></div>' +
+    '<div><div class="num" style="position:relative;z-index:1">' + esc(fmtCard(u.card)) + '</div>' +
+    '<div class="row sp" style="margin-top:12px;align-items:flex-end;position:relative;z-index:1"><div><div class="small" style="opacity:.85">Balance</div><div class="bal">' + fmt(u.balance) + ' <span class="small">bucks</span></div></div><div style="text-align:right;min-width:0"><div class="tiny" style="opacity:.8">Card holder</div><b class="clamp1" style="display:block;max-width:130px;margin-left:auto">' + esc(u.name) + '</b><button class="cardcopy" data-act="copyCard" aria-label="Copy card number" style="margin-top:6px">Copy number</button></div></div></div></div>' +
+    '<div class="tiles"><button class="tile" data-act="send"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Send</button><button class="tile" data-act="goTab" data-tab="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Pay</button><button class="tile" data-act="bank" data-kind="deposit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 12h6"/></svg>Save</button><button class="tile" data-act="toInvest"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>Invest</button></div>' +
+    '<div class="stats"><div class="stat"><span class="small muted">Savings</span>' + B(u.savings) + '</div><div class="stat"><span class="small muted">Debt</span><b class="' + (u.debt ? 'neg' : '') + '">' + fmt(u.debt) + '</b></div><div class="stat"><span class="small muted">Shares</span>' + B(hv) + '</div></div>' +
+    '<div class="card"><div class="row sp"><h3>Savings</h3><span class="chip gold">+' + Math.round(CFG.RATE * 100) + '% every day</span></div>' +
+    '<p class="small muted" style="margin:6px 0 12px">Interest is added on top of everything you saved (compound). You can keep up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks here. A second person has to witness every put-in and take-out.</p>' +
+    '<div class="row wrapx"><button class="btn" data-act="bank" data-kind="deposit">Put in</button><button class="btn" data-act="bank" data-kind="withdraw">Take out</button><button class="btn gold" data-act="witness">PIN input' + (pendingW ? ' <span class="badge">' + pendingW + '</span>' : '') + '</button></div></div>' +
+    '<div class="card"><div class="row sp"><h3>Bank loan</h3><span class="chip ' + (u.debt ? 'red' : 'green') + '">' + (u.debt ? 'You owe ' + fmt(u.debt) : 'No debt') + '</span></div>' +
+    '<p class="small muted" style="margin:6px 0 12px">You can borrow up to ' + fmt(CFG.LOAN_MAX) + ' bucks from the bank. Pay it back whenever you like.</p>' +
+    '<div class="row"><button class="btn" data-act="borrow">Borrow</button><button class="btn" data-act="repay"' + (u.debt ? '' : ' disabled') + '>Pay back</button></div></div>' +
+    '<div class="card" id="investcard"><div class="row sp"><h3>Invest</h3><span class="chip blue">Prices move every hour</span></div>' +
+    '<p class="small muted" style="margin:6px 0 4px">Next price change in <b id="countdown">' + countdown(nxt) + '</b>. Prices can go up or down, so you can win or lose bucks.</p><div class="list">' + rows + '</div></div></div>';
+}
+function countdown(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+
+/* money dialogs */
+function dlgSend() {
+  dialog('<h2>Send bucks</h2><p class="muted small">You need the other person\'s card number.</p>' + cardField('f_card') + amtField() +
+    '<label class="field"><span>Note (optional)</span><input id="f_note" class="input" maxlength="60"></label>' + actions('Cancel', 'Next', 'doSend'));
+}
+function dlgBank(kind) {
+  const list = others();
+  if (!list.length) { dialog('<h2>No witness yet</h2><p class="muted">A second person has to witness this. Ask them to make their card first.</p><div class="actions"><button class="btn primary" data-act="close">OK</button></div>'); return; }
+  dialog('<h2>' + (kind === 'deposit' ? 'Put money in savings' : 'Take money out of savings') + '</h2>' +
+    '<p class="muted small">' + (kind === 'deposit' ? 'You have ' + fmt(me().balance) + ' bucks to put in.' : 'You have ' + fmt(me().savings) + ' bucks in savings.') + ' The witness gets a message on their phone and enters their PIN to approve it.</p>' +
+    amtField() + '<label class="field"><span>Witness</span><select id="f_wit" class="input">' + list.map((o) => '<option value="' + esc(o.card) + '">' + esc(o.name) + '</option>').join('') + '</select></label>' +
+    actions('Cancel', 'Next', 'doBank', 'data-kind="' + kind + '"'));
+}
+function dlgWitness() {
+  const mine = Object.values(D.requests).filter((r) => r.witness === S.uid && r.status === 'pending').sort((a, b) => a.createdAt - b.createdAt);
+  dialog('<h2>PIN input</h2>' + (mine.length ? '<p class="muted small">Someone asks you to witness. Check that they are really with you, tap Approve, then enter your PIN on the keypad.</p>' +
+    mine.map((r) => '<div class="card flat" style="margin-top:12px"><b>' + esc(r.userName) + '</b> wants to ' + (r.kind === 'deposit' ? 'put <b>' + fmt(r.amount) + '</b> bucks in savings' : 'take <b>' + fmt(r.amount) + '</b> bucks out of savings') +
+      '<div class="row" style="margin-top:12px"><button class="btn danger grow" data-act="doWitness" data-id="' + r.id + '" data-ok="0">No</button><button class="btn primary grow" data-act="doWitness" data-id="' + r.id + '" data-ok="1">Approve</button></div></div>').join('')
+    : '<p class="empty">Nobody is waiting for you.</p>') + '<div class="actions"><button class="btn ghost" data-act="close">Close</button></div>');
+}
+function dlgLoan(kind) {
+  const u = me();
+  dialog('<h2>' + (kind === 'borrow' ? 'Borrow from the bank' : 'Pay back the bank') + '</h2><p class="muted small">' +
+    (kind === 'borrow' ? 'You can still borrow ' + fmt(CFG.LOAN_MAX - u.debt) + ' bucks.' : 'You owe ' + fmt(u.debt) + ' bucks.') + '</p>' + amtField() + actions('Cancel', 'Next', 'doLoan', 'data-kind="' + kind + '"'));
+}
+function dlgCompany(id) {
+  const c = COMPANIES.find((x) => x.id === id), u = me(), now = Date.now();
+  const h = Market.history(id, now, 48), p = h[h.length - 1], d24 = (p / h[0] - 1) * 100;
+  const own = (u.holdings || {})[id] || { shares: 0, spent: 0 };
+  const val = own.shares * p, pl = val - own.spent;
+  dialog('<div class="row sp"><div><h2>' + esc(c.name) + '</h2><span class="muted small">' + esc(c.sector) + '</span></div><div style="text-align:right"><b style="font-size:24px">' + fmt(p) + '</b><div class="small ' + (d24 >= 0 ? 'pos' : 'neg') + '">' + (d24 >= 0 ? '+' : '') + d24.toFixed(1) + '% (' + (h.length - 1) + 'h)</div></div></div>' +
+    '<div style="margin:12px 0">' + spark(h, 320, 90).replace('class="spark"', 'class="spark" style="width:100%;height:auto"') + '</div>' +
+    '<div class="card flat small">You own <b>' + own.shares + '</b> share' + (own.shares === 1 ? '' : 's') + (own.shares ? ' worth <b>' + fmt(val) + '</b> · <span class="' + (pl >= 0 ? 'pos' : 'neg') + '">' + (pl >= 0 ? '+' : '') + fmt(pl) + ' bucks</span>' : '') + '</div>' +
+    '<label class="field"><span>How many shares?</span><input id="f_qty" class="input" inputmode="numeric" value="1"></label>' + '<div class="actions"><button class="btn danger" data-act="doTrade" data-id="' + id + '" data-side="sell"' + (own.shares ? '' : ' disabled') + '>Sell</button><button class="btn primary" data-act="doTrade" data-id="' + id + '" data-side="buy">Buy</button></div>' +
+    '<button class="btn ghost block" style="margin-top:10px" data-act="close">Close</button>');
+}
+
+/* ===== Part 2: shops (map, browsing, managing) ===== */
+function viewShop(u) {
+  const pend = Object.values(D.orders).filter((o) => o.seller === u.id && o.status === 'awaiting_seller').length;
+  return '<div class="head"><h2>Buy / Sell</h2></div><div class="seg"><button class="' + (S.shopSub === 'shops' ? 'on' : '') + '" data-act="shopSub" data-v="shops">Shops</button><button class="' + (S.shopSub === 'mine' ? 'on' : '') + '" data-act="shopSub" data-v="mine">My shop' + (pend ? ' <span class="badge">' + pend + '</span>' : '') + '</button></div><div style="margin-top:14px">' + (S.shopSub === 'shops' ? viewShops(u) : viewMine(u)) + '</div>';
+}
+function shopCount(id) { return Object.values(D.items).filter((i) => i.owner === id && i.kind === 'item' && i.forSale).length; }
+function shopStats(id) {
+  const items = Object.values(D.items).filter((i) => i.owner === id);
+  const listed = items.filter((i) => i.kind === 'item' && i.forSale);
+  return {
+    n: listed.length, sale: listed.filter((i) => i.discount > 0).length, services: listed.filter((i) => i.type === 'service').length,
+    combos: Object.values(D.combos).filter((c) => c.owner === id).length, jars: items.filter((i) => i.kind === 'donation').length, listed: listed
+  };
+}
+function avatarClass(name) { let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 3; return 'av' + h; }
+const SHOP_FILTERS = [['all', 'All'], ['sale', 'On sale'], ['combo', 'Combo deals'], ['jar', 'Donations'], ['service', 'Services']];
+function shopListHtml(u) {
+  const q = (S.shopQ || '').trim().toLowerCase(), f = S.shopF || 'all';
+  let shops = Object.values(D.users).sort((a, b) => (b.id === u.id) - (a.id === u.id) || a.shop.name.localeCompare(b.shop.name));
+  shops = shops.filter((s) => {
+    const st = shopStats(s.id);
+    if (f === 'sale' && !st.sale) return false;
+    if (f === 'combo' && !st.combos) return false;
+    if (f === 'jar' && !st.jars) return false;
+    if (f === 'service' && !st.services) return false;
+    if (!q) return true;
+    return (s.shop.name + ' ' + s.name).toLowerCase().indexOf(q) >= 0 || st.listed.some((i) => (i.title + ' ' + i.description).toLowerCase().indexOf(q) >= 0);
+  });
+  if (!shops.length) return '<p class="empty">No shops match. Try another search or filter.</p>';
+  return '<div class="stack">' + shops.map((s) => {
+    const mine = s.id === u.id, st = shopStats(s.id);
+    const chips = (st.n ? '<span class="chip">' + st.n + ' item' + (st.n === 1 ? '' : 's') + '</span>' : '<span class="chip">Nothing for sale yet</span>') +
+      (st.sale ? ' <span class="chip red">' + st.sale + ' on sale</span>' : '') + (st.combos ? ' <span class="chip gold">' + st.combos + ' combo' + (st.combos === 1 ? '' : 's') + '</span>' : '') + (st.jars ? ' <span class="chip green">Donations</span>' : '');
+    const thumbs = st.listed.filter((i) => i.photo).slice(0, 3).map((i) => '<img src="' + i.photo + '" alt="">').join('');
+    return '<div class="shoprow" data-act="openShop" data-id="' + s.id + '"><div class="avatar ' + avatarClass(s.shop.name) + '">' + initial(s.shop.name) + '</div><div class="grow"><div class="row"><b class="clamp1">' + esc(s.shop.name) + '</b>' + (mine ? '<span class="chip gold">Yours</span>' : '') + '</div>' +
+      '<div class="tiny muted">by ' + esc(s.name) + '</div><div class="tl" style="margin-top:6px">' + chips + '</div>' + (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') + '</div><span class="muted" style="font-size:22px">›</span></div>';
+  }).join('') + '</div>';
+}
+function viewShops(u) {
+  return '<input id="shopq" class="input search" type="search" placeholder="Search shops or things to buy" value="' + esc(S.shopQ || '') + '" autocomplete="off">' +
+    '<div class="chips" style="margin-top:8px">' + SHOP_FILTERS.map((c) => '<button class="' + ((S.shopF || 'all') === c[0] ? 'on' : '') + '" data-act="shopF" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
+    '<div id="shoplist" style="margin-top:6px">' + shopListHtml(u) + '</div>';
+}
+function openShop(id) {
+  S.sq = ''; S.sf = 'all'; S.ss = 'default';
+  if (id === S.uid) { S.shopSub = 'mine'; S.tab = 'shop'; S.shop = null; }
+  else S.shop = id;
+  schedule();
+}
+
+/* ---------- browsing a shop ---------- */
+const badges = (it) => '<span class="chip">' + (it.type === 'service' ? 'Service' : 'Item') + '</span>' + (it.neededDate ? ' <span class="chip blue">Needed ' + dateNice(it.neededDate) + '</span>' : '') + (it.discount ? ' <span class="chip red">-' + it.discount + '%</span>' : '');
+const isOut = (it) => !it.inStock || it.stock < 1;
+const stockChip = (it) => isOut(it) ? '<span class="chip red">Out of stock</span>' : (it.stock <= 3 ? '<span class="chip gold">Only ' + it.stock + ' left</span>' : '<span class="chip green">' + it.stock + ' in stock</span>');
+const priceHtml = (it) => it.discount ? '<span class="old">' + fmt(it.price) + '</span> <span class="price">' + fmt(finalPrice(it)) + '</span>' : '<span class="price">' + fmt(finalPrice(it)) + '</span>';
+const photoHtml = (it) => it.photo ? '<img src="' + it.photo + '" alt="">' : '<span>' + initial(it.title) + '</span>';
+function cardShell(view, out, ph, body) {
+  return view === 'grid'
+    ? '<div class="item ' + (out ? 'out' : '') + '"><div class="ph">' + ph + '</div><div class="body">' + body + '</div></div>'
+    : '<div class="itemrow ' + (out ? 'out' : '') + '"><div class="ph">' + ph + '</div><div class="body">' + body + '</div></div>';
+}
+function shopItem(it, view) {
+  const out = isOut(it);
+  return cardShell(view, out, photoHtml(it),
+    '<b>' + esc(it.title) + '</b><div class="tl">' + badges(it) + '</div>' + (it.description ? '<div class="small muted clamp">' + esc(it.description) + '</div>' : '') +
+    '<div class="tl">' + stockChip(it) + '</div><div class="row sp" style="margin-top:auto"><div>' + priceHtml(it) + '</div><button class="btn primary sm" data-act="buy" data-id="' + it.id + '"' + (out ? ' disabled' : '') + '>' + (out ? 'Sold out' : 'Buy') + '</button></div>');
+}
+function shopCombo(c, view) {
+  const info = comboInfo(c, D.items);
+  const names = c.itemIds.map((id) => D.items[id] ? esc(D.items[id].title) : '?').join(' + ');
+  return cardShell(view, !info.available, '<span>★</span>',
+    '<b>' + esc(c.title) + '</b><div class="tl"><span class="chip gold">Combo deal</span></div><div class="small muted clamp">' + names + '</div>' +
+    (info.available ? '' : '<div class="tl"><span class="chip red">Not available</span></div>') +
+    '<div class="row sp" style="margin-top:auto"><div>' + (info.sum > info.price ? '<span class="old">' + fmt(info.sum) + '</span> ' : '') + '<span class="price">' + fmt(info.price) + '</span></div><button class="btn primary sm" data-act="buyCombo" data-id="' + c.id + '"' + (info.available ? '' : ' disabled') + '>Buy</button></div>');
+}
+function shopJar(it, view) {
+  return cardShell(view, false, it.photo ? '<img src="' + it.photo + '" alt="">' : '<span>♥</span>',
+    '<b>' + esc(it.title) + '</b><div class="tl"><span class="chip green">Donation</span></div>' + (it.description ? '<div class="small muted clamp">' + esc(it.description) + '</div>' : '') +
+    '<div class="row" style="margin-top:auto"><button class="btn gold sm block" data-act="donate" data-id="' + it.id + '">Donate</button></div>');
+}
+function wrapList(htmls, view) { return view === 'grid' ? '<div class="grid">' + htmls.join('') + '</div>' : '<div class="stack">' + htmls.join('') + '</div>'; }
+const SHEET_FILTERS = [['all', 'All'], ['item', 'Items'], ['service', 'Services'], ['sale', 'On sale'], ['stock', 'In stock']];
+const SHEET_SORTS = [['default', 'Shop order'], ['low', 'Price: low to high'], ['high', 'Price: high to low'], ['az', 'Name A to Z']];
+function sheetBodyHtml(id) {
+  const u = D.users[id], view = S.view, q = (S.sq || '').trim().toLowerCase(), f = S.sf || 'all', sort = S.ss || 'default';
+  const match = (t) => !q || t.toLowerCase().indexOf(q) >= 0;
+  const all = Object.values(D.items).filter((i) => i.owner === id);
+  let listed = all.filter((i) => i.kind === 'item' && i.forSale).sort((a, b) => a.createdAt - b.createdAt);
+  const total = listed.length;
+  listed = listed.filter((i) => match(i.title + ' ' + i.description + ' ' + (i.section || '')));
+  if (f === 'item') listed = listed.filter((i) => i.type !== 'service');
+  if (f === 'service') listed = listed.filter((i) => i.type === 'service');
+  if (f === 'sale') listed = listed.filter((i) => i.discount > 0);
+  if (f === 'stock') listed = listed.filter((i) => !isOut(i));
+  const showExtras = f === 'all';
+  const jars = showExtras ? all.filter((i) => i.kind === 'donation' && match(i.title + ' ' + i.description)) : [];
+  const combos = showExtras ? Object.values(D.combos).filter((c) => c.owner === id && match(c.title)) : [];
+  const sale = listed.filter((i) => i.discount > 0);
+  let html = '';
+  if (!listed.length && !jars.length && !combos.length) return '<p class="empty">' + (total || q || f !== 'all' ? 'Nothing matches. Try another search or filter.' : 'This shop has nothing for sale yet.') + '</p>';
+  if (sort !== 'default') {
+    const by = { low: (a, b) => finalPrice(a) - finalPrice(b), high: (a, b) => finalPrice(b) - finalPrice(a), az: (a, b) => a.title.localeCompare(b.title) }[sort];
+    html += '<div class="sectionh">' + listed.length + ' result' + (listed.length === 1 ? '' : 's') + '</div>' + wrapList(listed.slice().sort(by).map((i) => shopItem(i, view)), view);
+    if (combos.length) html += '<div class="sectionh">Combo deals</div>' + wrapList(combos.map((c) => shopCombo(c, view)), view);
+    if (jars.length) html += '<div class="sectionh">Donations</div>' + wrapList(jars.map((i) => shopJar(i, view)), view);
+    return html;
+  }
+  const used = {};
+  if (sale.length && f !== 'sale') { html += '<div class="sectionh">On sale</div>' + wrapList(sale.map((i) => shopItem(i, view)), view); sale.forEach((i) => { used[i.id] = 1; }); }
+  if (combos.length) html += '<div class="sectionh">Combo deals</div>' + wrapList(combos.map((c) => shopCombo(c, view)), view);
+  if (jars.length) html += '<div class="sectionh">Donations</div>' + wrapList(jars.map((i) => shopJar(i, view)), view);
+  const secs = (u.sections || []).slice();
+  secs.forEach((sec) => {
+    const g = listed.filter((i) => i.section === sec && !used[i.id]);
+    if (g.length) { html += '<div class="sectionh">' + esc(sec) + '</div>' + wrapList(g.map((i) => shopItem(i, view)), view); g.forEach((i) => { used[i.id] = 1; }); }
+  });
+  const rest = listed.filter((i) => !used[i.id]);
+  if (rest.length) html += '<div class="sectionh">' + (secs.length || sale.length || combos.length || jars.length ? 'More' : 'Items') + '</div>' + wrapList(rest.map((i) => shopItem(i, view)), view);
+  return html;
+}
+function renderSheetFor(id) {
+  const el = $('#sheet');
+  if (!id || !D.users[id]) { S.shop = null; el.classList.remove('open'); el.innerHTML = ''; return; }
+  const top = el.scrollTop, u = D.users[id], view = S.view;
+  el.innerHTML = '<div class="sheethead"><button class="back" data-act="closeShop" aria-label="Back">←</button><div class="grow"><h2>' + esc(u.shop.name) + '</h2><div class="small muted">by ' + esc(u.name) + '</div></div></div><div class="wrap">' +
+    '<div class="row"><input id="sheetq" class="input search grow" type="search" placeholder="Search this shop" value="' + esc(S.sq || '') + '" autocomplete="off">' +
+    '<div class="seg" style="width:auto"><button class="' + (view === 'list' ? 'on' : '') + '" data-act="view" data-v="list">List</button><button class="' + (view === 'grid' ? 'on' : '') + '" data-act="view" data-v="grid">Grid</button></div></div>' +
+    '<div class="chips" style="margin-top:8px">' + SHEET_FILTERS.map((c) => '<button class="' + ((S.sf || 'all') === c[0] ? 'on' : '') + '" data-act="sheetF" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
+    '<label class="row small" style="margin-top:2px"><span class="muted">Sort</span><select id="sheetsort" class="input" style="min-height:38px;padding:6px 10px;width:auto" data-chg="sheetSort">' + SHEET_SORTS.map((o) => '<option value="' + o[0] + '"' + ((S.ss || 'default') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
+    '<div id="sheetbody">' + sheetBodyHtml(id) + '</div></div>';
+  el.classList.add('open');
+  el.scrollTop = top;
+}
+
+/* buy / donate dialogs */
+function dlgBuy(id, isCombo) {
+  const it = isCombo ? D.combos[id] : D.items[id];
+  if (!it) return;
+  let unit, max, desc = '';
+  if (isCombo) {
+    const info = comboInfo(it, D.items);
+    unit = info.price; max = Math.min.apply(null, it.itemIds.map((i) => (D.items[i] ? D.items[i].stock : 0)));
+    desc = it.itemIds.map((i) => D.items[i] ? esc(D.items[i].title) : '').join(' + ');
+  } else { unit = finalPrice(it); max = it.stock; desc = esc(it.description || ''); }
+  dialog('<h2>Buy ' + esc(it.title) + '</h2><p class="muted small clamp">' + desc + '</p>' +
+    '<div class="card flat row sp" style="margin-top:12px" data-unit="' + unit + '" id="buybox"><span>Price each</span><b>' + fmt(unit) + '</b></div>' +
+    '<label class="field"><span>How many? (' + max + ' available)</span><input id="f_qty" class="input" inputmode="numeric" value="1"></label>' +
+    '<div class="row sp" style="margin-top:12px"><span>Total</span><b style="font-size:22px" id="f_total">' + fmt(unit) + '</b></div>' + '<p class="tiny muted" style="margin-top:10px">Your bucks are held until the seller confirms the sale and you confirm that you received it. If it never arrives you get your bucks back.</p>' +
+    actions('Cancel', 'Next', 'doBuy', 'data-id="' + id + '" data-combo="' + (isCombo ? 1 : 0) + '"'));
+}
+function dlgDonate(id) {
+  const it = D.items[id];
+  dialog('<h2>Donate to ' + esc(it.title) + '</h2><p class="muted small">The bucks go straight to ' + esc((D.users[it.owner] || {}).name || 'them') + '.</p>' + amtField() + actions('Cancel', 'Next', 'doDonate', 'data-id="' + id + '"'));
+}
+
+/* ---------- my shop (warehouse) ---------- */
+const WH_FILTERS = [['all', 'All'], ['shop', 'In shop'], ['stored', 'Stored'], ['out', 'Out of stock'], ['sale', 'On sale']];
+function soldMap(uid) {
+  const m = {};
+  Object.values(D.orders).forEach((o) => { if (o.seller === uid && ['awaiting_seller', 'accepted', 'completed'].indexOf(o.status) >= 0) m[o.title] = (m[o.title] || 0) + o.qty; });
+  return m;
+}
+function warehouseHtml(uid, sold) {
+  sold = sold || soldMap(uid);
+  const q = (S.wq || '').trim().toLowerCase(), f = S.wf || 'all';
+  let goods = Object.values(D.items).filter((i) => i.owner === uid && i.kind === 'item').sort((a, b) => (b.forSale - a.forSale) || a.createdAt - b.createdAt);
+  const total = goods.length;
+  goods = goods.filter((i) => !q || (i.title + ' ' + i.description + ' ' + (i.section || '')).toLowerCase().indexOf(q) >= 0);
+  if (f === 'shop') goods = goods.filter((i) => i.forSale);
+  if (f === 'stored') goods = goods.filter((i) => !i.forSale);
+  if (f === 'out') goods = goods.filter((i) => isOut(i));
+  if (f === 'sale') goods = goods.filter((i) => i.discount > 0);
+  if (!goods.length) return '<p class="empty">' + (total ? 'Nothing matches. Try another search or filter.' : 'No items yet. Add your first one!') + '</p>';
+  return '<div class="stack">' + goods.map((i) => manageItem(i, sold[i.title] || 0)).join('') + '</div>';
+}
+function viewMine(u) {
+  const mine = Object.values(D.items).filter((i) => i.owner === u.id);
+  const goods = mine.filter((i) => i.kind === 'item').sort((a, b) => (b.forSale - a.forSale) || a.createdAt - b.createdAt);
+  const jars = mine.filter((i) => i.kind === 'donation');
+  const combos = Object.values(D.combos).filter((c) => c.owner === u.id);
+  const orders = Object.values(D.orders).filter((o) => o.seller === u.id).sort((a, b) => b.updatedAt - a.updatedAt);
+  const pend = orders.filter((o) => o.status === 'awaiting_seller').length;
+  const limit = slotLimit(u), used = u.listedCount || 0;
+  const sold = {};
+  orders.forEach((o) => { if (['awaiting_seller', 'accepted', 'completed'].indexOf(o.status) >= 0) sold[o.title] = (sold[o.title] || 0) + o.qty; });
+  let body = '';
+  if (S.mySub === 'items') {
+    body = '<button class="btn primary block" data-act="addItem">+ Add item</button>' +
+      '<input id="wq" class="input search" type="search" placeholder="Search your warehouse" value="' + esc(S.wq || '') + '" autocomplete="off" style="margin-top:12px">' +
+      '<div class="chips" style="margin-top:8px">' + WH_FILTERS.map((c) => '<button class="' + ((S.wf || 'all') === c[0] ? 'on' : '') + '" data-act="whF" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div>' +
+      '<div class="sectionh">Warehouse</div><div id="whlist">' + warehouseHtml(u.id, sold) + '</div>';
+  } else if (S.mySub === 'combos') {
+    body = '<button class="btn primary block" data-act="addCombo">+ New combo deal</button><div class="sectionh">Your combos</div>' + (combos.length ? '<div class="stack">' + combos.map((c) => {
+      const info = comboInfo(c, D.items);
+      return '<div class="card flat"><div class="row sp"><b>' + esc(c.title) + '</b><span class="price">' + fmt(info.price) + '</span></div><div class="small muted">' + c.itemIds.map((i) => D.items[i] ? esc(D.items[i].title) : '(deleted)').join(' + ') + '</div><div class="row" style="margin-top:8px">' +
+        (info.available ? '<span class="chip green">Available</span>' : '<span class="chip red">' + esc(info.reason) + '</span>') + '<span class="grow"></span><button class="btn sm" data-act="editCombo" data-id="' + c.id + '">Edit</button><button class="btn sm danger" data-act="delCombo" data-id="' + c.id + '">Delete</button></div></div>';
+    }).join('') + '</div>' : '<p class="empty">No combo deals yet.</p>');
+  } else if (S.mySub === 'jars') {
+    body = '<button class="btn primary block" data-act="addJar"' + (jars.length >= CFG.DONATION_MAX ? ' disabled' : '') + '>+ New donation (' + jars.length + '/' + CFG.DONATION_MAX + ')</button><div class="sectionh">Your donations</div>' + (jars.length ? '<div class="stack">' + jars.map((i) =>
+      '<div class="itemrow"><div class="ph">' + (i.photo ? '<img src="' + i.photo + '" alt="">' : '♥') + '</div><div class="body"><b>' + esc(i.title) + '</b><div class="small muted clamp">' + esc(i.description) + '</div><div class="row"><button class="btn sm" data-act="editJar" data-id="' + i.id + '">Edit</button><button class="btn sm danger" data-act="delItem" data-id="' + i.id + '">Delete</button></div></div></div>').join('') + '</div>' : '<p class="empty">Nothing here. Donations don\'t use up item slots.</p>');
+  } else {
+    const names = Object.keys(sold);
+    body = (names.length ? '<div class="sectionh">Bought so far</div><div class="tl">' + names.map((n) => '<span class="chip gold">' + esc(n) + ' ×' + sold[n] + '</span>').join('') + '</div>' : '') +
+      '<div class="sectionh">Orders</div>' + (orders.length ? '<div class="stack">' + orders.map((o) => orderCard(o, 'seller')).join('') + '</div>' : '<p class="empty">Nobody bought anything yet.</p>');
+  }
+  return '<div class="card"><div class="row sp"><h3>' + esc(u.shop.name) + '</h3>' + '<span class="chip">' + shopStats(u.id).n + ' for sale</span>' + '</div>' +
+    '<div class="row sp small" style="margin:10px 0 6px"><span>Items for sale</span><b>' + used + ' / ' + limit + '</b></div><div class="bar"><i style="width:' + Math.min(100, used / limit * 100) + '%"></i></div>' +
+    '<p class="tiny muted" style="margin-top:6px">Saved items in the warehouse are unlimited. Only items put "in shop" use a slot. Donations: ' + (u.donationCount || 0) + ' / ' + CFG.DONATION_MAX + '.</p>' +
+    '<div class="row wrapx" style="margin-top:10px"><button class="btn sm gold" data-act="buySlot">Extra slot · ' + fmt(CFG.SLOT_PRICE) + '</button><button class="btn sm" data-act="place">Shop name</button><button class="btn sm" data-act="sections">Sections</button></div></div>' +
+    '<div class="chips" style="margin-top:12px">' + [['items', 'Items'], ['combos', 'Combos'], ['jars', 'Donations'], ['orders', 'Orders']].map((t) =>
+      '<button class="' + (S.mySub === t[0] ? 'on' : '') + '" data-act="mySub" data-v="' + t[0] + '">' + t[1] + (t[0] === 'orders' && pend ? ' <span class="badge">' + pend + '</span>' : '') + '</button>').join('') + '</div><div style="margin-top:8px">' + body + '</div>';
+}
+function manageItem(it, soldQty) {
+  return '<div class="itemrow ' + (it.forSale && isOut(it) ? 'out' : '') + '"><div class="ph">' + photoHtml(it) + '</div><div class="body"><div class="row sp"><b>' + esc(it.title) + '</b><span>' + priceHtml(it) + '</span></div>' +
+    '<div class="tl">' + badges(it) + (it.section ? ' <span class="chip">' + esc(it.section) + '</span>' : '') + ' <span class="chip">Stock ' + it.stock + '</span>' + (soldQty ? ' <span class="chip gold">Bought ×' + soldQty + '</span>' : '') + '</div>' +
+    '<div class="row wrapx"><label class="row small"><span class="switch"><input type="checkbox" data-chg="tgl" data-id="' + it.id + '" data-field="forSale"' + (it.forSale ? ' checked' : '') + '><span></span></span> In shop</label>' +
+    '<label class="row small"><span class="switch"><input type="checkbox" data-chg="tgl" data-id="' + it.id + '" data-field="inStock"' + (it.inStock ? ' checked' : '') + '><span></span></span> In stock</label>' +
+    '<span class="grow"></span><button class="btn sm" data-act="editItem" data-id="' + it.id + '">Edit</button><button class="btn sm danger" data-act="delItem" data-id="' + it.id + '">Delete</button></div></div></div>';
+}
+
+/* ---------- forms ---------- */
+function readPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 640 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let q = 0.75, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 380000 && q > 0.3) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+      URL.revokeObjectURL(url); resolve(out);
+    };
+    img.onerror = () => reject(new Error('bad image'));
+    img.src = url;
+  });
+}
+const secOptions = (sel) => '<option value="">No section</option>' + (me().sections || []).map((s) => '<option value="' + esc(s) + '"' + (s === sel ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '<option value="__new">+ New section…</option>';
+const photoBox = (p) => '<div class="photoPick" data-act="pickPhoto" id="photoBox">' + (p ? '<img src="' + p + '" alt="">' : '<span>+ Add a picture (optional)</span>') + '</div><input type="file" id="f_file" accept="image/*" hidden>';
+
+function dlgItem(it) {
+  const edit = !!it;
+  it = it || { type: 'item', price: 0, stock: 1, inStock: true, forSale: true, discount: 0, section: '', neededDate: '', title: '', description: '', photo: '' };
+  formPhoto = it.photo || '';
+  dialog('<h2>' + (edit ? 'Edit item' : 'Add item') + '</h2>' + photoBox(it.photo) +
+    '<label class="field"><span>Title</span><input id="f_title" class="input" maxlength="60" value="' + esc(it.title) + '" data-focus></label>' +
+    '<div class="row"><label class="field grow"><span>What is it?</span><select id="f_type" class="input"><option value="item"' + (it.type === 'item' ? ' selected' : '') + '>Item</option><option value="service"' + (it.type === 'service' ? ' selected' : '') + '>Service</option></select></label>' +
+    '<label class="field grow"><span>Date needed</span><input id="f_date" type="date" class="input" value="' + esc(it.neededDate) + '"></label></div>' +
+    '<div class="row"><label class="field grow"><span>Price (bucks)</span><input id="f_price" class="input" inputmode="decimal" value="' + (it.price ? fmt(it.price).replace(/,/g, '') : '') + '" placeholder="0"></label>' +
+    '<label class="field grow"><span>How many in stock</span><input id="f_stock" class="input" inputmode="numeric" value="' + it.stock + '"></label></div>' +
+    '<label class="field"><span>Section</span><select id="f_sec" class="input" data-chg="secSel">' + secOptions(it.section) + '</select></label><input id="f_newsec" class="input" maxlength="30" placeholder="Name of the new section" style="display:none;margin-top:8px">' +
+    '<label class="field"><span>Description</span><textarea id="f_desc" class="input" maxlength="500">' + esc(it.description) + '</textarea></label>' +
+    '<label class="field"><span>Sale: <b id="discLbl"></b></span><input id="f_disc" type="range" min="0" max="100" step="1" value="' + it.discount + '"></label>' +
+    '<div class="row sp" style="margin-top:12px"><span>Put in my shop (uses a slot)</span><label class="switch"><input id="f_forsale" type="checkbox"' + (it.forSale ? ' checked' : '') + '><span></span></label></div>' +
+    '<div class="row sp" style="margin-top:12px"><span>In stock</span><label class="switch"><input id="f_instock" type="checkbox"' + (it.inStock ? ' checked' : '') + '><span></span></label></div>' +
+    actions('Cancel', 'Save', 'doSaveItem', edit ? 'data-id="' + it.id + '"' : ''), updateDisc);
+}
+function updateDisc() {
+  const l = $('#discLbl'); if (!l) return;
+  const d = parseInt(v('f_disc'), 10) || 0, p = parseBucks(v('f_price') || '0');
+  l.textContent = d ? d + '% off' + (p != null ? ' → ' + fmt(Math.round(p * (100 - d) / 100)) + ' bucks' : '') : 'none (0%)';
+}
+function dlgJar(it) {
+  const edit = !!it; it = it || { title: '', description: '', photo: '' };
+  formPhoto = it.photo || '';
+  dialog('<h2>' + (edit ? 'Edit donation' : 'New donation') + '</h2><p class="muted small">People can give you bucks from your shop. It doesn\'t use a slot.</p>' + photoBox(it.photo) +
+    '<label class="field"><span>What are you collecting for?</span><input id="f_title" class="input" maxlength="60" value="' + esc(it.title) + '" data-focus></label>' +
+    '<label class="field"><span>Description</span><textarea id="f_desc" class="input" maxlength="500">' + esc(it.description) + '</textarea></label>' + actions('Cancel', 'Save', 'doSaveJar', edit ? 'data-id="' + it.id + '"' : ''));
+}
+function dlgCombo(c) {
+  const goods = Object.values(D.items).filter((i) => i.owner === S.uid && i.kind === 'item');
+  if (goods.length < 2) { dialog('<h2>Combo deal</h2><p class="muted">Add at least two items to your warehouse first.</p><div class="actions"><button class="btn primary" data-act="close">OK</button></div>'); return; }
+  const edit = !!c; c = c || { title: '', itemIds: [], mode: 'percent', value: 10, section: '' };
+  dialog('<h2>' + (edit ? 'Edit combo' : 'New combo deal') + '</h2>' +
+    '<label class="field"><span>Name of the deal</span><input id="f_title" class="input" maxlength="60" value="' + esc(c.title) + '" data-focus></label>' +
+    '<div class="field"><span>Pick the items (at least 2)</span>' + goods.map((i) => '<label class="row" style="padding:7px 0"><input type="checkbox" class="f_citem" value="' + i.id + '"' + (c.itemIds.indexOf(i.id) >= 0 ? ' checked' : '') + '><span class="grow">' + esc(i.title) + '</span><span class="muted small">' + fmt(finalPrice(i)) + '</span></label>').join('') + '</div>' +
+    '<div class="row"><label class="field grow"><span>Price</span><select id="f_mode" class="input"><option value="percent"' + (c.mode === 'percent' ? ' selected' : '') + '>Percent off the total</option><option value="fixed"' + (c.mode === 'fixed' ? ' selected' : '') + '>Fixed price</option></select></label>' +
+    '<label class="field grow"><span id="f_vallbl">' + (c.mode === 'fixed' ? 'Bucks' : 'Percent') + '</span><input id="f_val" class="input" inputmode="decimal" value="' + (c.mode === 'fixed' ? fmt(c.value).replace(/,/g, '') : c.value) + '"></label></div>' +
+    '<label class="field"><span>Section</span><select id="f_sec" class="input" data-chg="secSel">' + secOptions(c.section) + '</select></label><input id="f_newsec" class="input" maxlength="30" placeholder="Name of the new section" style="display:none;margin-top:8px">' +
+    '<div class="note" id="f_cprev" style="margin-top:12px"></div>' + actions('Cancel', 'Save', 'doSaveCombo', edit ? 'data-id="' + c.id + '"' : ''), updateComboPreview);
+}
+function comboFormValue() {
+  const mode = v('f_mode'), raw = v('f_val');
+  return mode === 'fixed' ? parseBucks(raw) : (/^\d{1,3}$/.test(raw.trim()) ? parseInt(raw, 10) : null);
+}
+function updateComboPreview() {
+  const box = $('#f_cprev'); if (!box) return;
+  const ids = Array.prototype.map.call(document.querySelectorAll('.f_citem:checked'), (e) => e.value);
+  const lbl = $('#f_vallbl'); if (lbl) lbl.textContent = v('f_mode') === 'fixed' ? 'Bucks' : 'Percent';
+  const sum = ids.reduce((t, id) => t + (D.items[id] ? finalPrice(D.items[id]) : 0), 0), val = comboFormValue();
+  if (ids.length < 2 || val == null) { box.textContent = 'Pick at least 2 items and a price.'; return; }
+  const price = v('f_mode') === 'fixed' ? val : Math.round(sum * (100 - val) / 100);
+  box.innerHTML = 'Items together <b>' + fmt(sum) + '</b> → combo price <b>' + fmt(price) + '</b> bucks' + (price < sum ? ' (saves ' + fmt(sum - price) + ')' : '');
+}
+function dlgSections() {
+  const u = me(), secs = u.sections || [];
+  dialog('<h2>Sections</h2><p class="muted small">Group your items. Buyers see the sections in your shop.</p>' +
+    (secs.length ? '<div class="list">' + secs.map((s) => '<div class="li"><b class="grow">' + esc(s) + '</b><button class="btn sm danger" data-act="delSection" data-name="' + esc(s) + '">Remove</button></div>').join('') + '</div>' : '<p class="empty">No sections yet.</p>') +
+    '<div class="row" style="margin-top:12px"><input id="f_newsec" class="input grow" maxlength="30" placeholder="New section name"><button class="btn primary" data-act="addSection">Add</button></div><div class="actions"><button class="btn ghost" data-act="close">Done</button></div>');
+}
+function dlgPlace() {
+  const u = me();
+  dialog('<h2>Shop name</h2><p class="muted small">This is the name other people see in the list of shops.</p><label class="field"><span>Shop name</span><input id="f_sname" class="input" maxlength="30" value="' + esc(u.shop.name) + '" data-focus></label>' + actions('Cancel', 'Save', 'doPlace'));
+}
+
+/* ===== Part 3: confirmations, history, payment, settings, events, boot ===== */
+const ST = {
+  awaiting_seller: ['Waiting for seller', 'gold'], accepted: ['Seller confirmed', 'blue'], completed: ['Done', 'green'],
+  declined: ['Declined · refunded', 'red'], cancelled: ['Cancelled', ''], refunded: ['Not received · refunded', 'red']
+};
+function orderCard(o, role) {
+  const other = role === 'seller' ? o.buyerName : o.sellerName, st = ST[o.status] || ['', ''];
+  let act = '';
+  if (role === 'seller' && o.status === 'awaiting_seller') act = '<button class="btn danger grow" data-act="sellerNo" data-id="' + o.id + '">Decline</button><button class="btn primary grow" data-act="sellerYes" data-id="' + o.id + '">Confirm sale</button>';
+  else if (role === 'seller' && o.status === 'accepted') act = '<span class="small muted">Waiting for ' + esc(other) + ' to confirm they got it. Then the bucks are yours.</span>';
+  else if (role === 'seller' && o.status === 'refunded') act = '<span class="small neg">' + esc(other) + ' says they never received it. The bucks went back to them.</span>';
+  else if (role === 'buyer' && o.status === 'awaiting_seller') act = '<span class="small muted grow">Your bucks are held. Waiting for the seller…</span><button class="btn sm danger" data-act="cancelOrder" data-id="' + o.id + '">Cancel order</button>';
+  else if (role === 'buyer' && o.status === 'accepted') act = '<button class="btn danger grow" data-act="notReceived" data-id="' + o.id + '">Not received</button><button class="btn primary grow" data-act="received" data-id="' + o.id + '">I received it</button>';
+  const step = { awaiting_seller: 1, accepted: 2, completed: 3 }[o.status];
+  const track = step ? '<div class="track">' + ['Ordered', 'Seller confirmed', 'Received'].map((t, i) => '<div class="st ' + (i < step ? 'on' : '') + '"><i></i><span>' + t + '</span></div>').join('') + '</div>' : '';
+  return '<div class="card flat"><div class="row sp"><b>' + esc(o.title) + (o.qty > 1 ? ' ×' + o.qty : '') + '</b><span class="chip ' + st[1] + '">' + st[0] + '</span></div>' + track + '<div class="small muted">' +
+    (role === 'seller' ? 'Bought by ' : 'From ') + esc(other) + ' · ' + fmt(o.total) + ' bucks · ' + when(o.updatedAt) + '</div>' + (act ? '<div class="row" style="margin-top:10px">' + act + '</div>' : '') + '</div>';
+}
+function reqCard(r, uid) {
+  const what = r.kind === 'deposit' ? 'put ' + fmt(r.amount) + ' bucks in savings' : 'take ' + fmt(r.amount) + ' bucks out of savings';
+  const chip = { pending: ['Waiting', 'gold'], approved: ['Approved', 'green'], rejected: ['Said no', 'red'], cancelled: ['Cancelled', ''] }[r.status];
+  let act = '';
+  if (r.status === 'pending' && r.witness === uid) act = '<button class="btn primary grow" data-act="witness">Enter PIN</button>';
+  else if (r.status === 'pending') act = '<span class="small muted grow">Waiting for ' + esc(r.witnessName) + '…</span><button class="btn sm danger" data-act="cancelBank" data-id="' + r.id + '">Cancel</button>';
+  return '<div class="card flat"><div class="row sp"><b>Savings witness</b><span class="chip ' + chip[1] + '">' + chip[0] + '</span></div><div class="small muted">' +
+    (r.user === uid ? 'You want to ' + what + ' · witness ' + esc(r.witnessName) : esc(r.userName) + ' wants to ' + what) + ' · ' + when(r.updatedAt) + '</div>' + (act ? '<div class="row" style="margin-top:10px">' + act + '</div>' : '') + '</div>';
+}
+function viewConf(u) {
+  const orders = Object.values(D.orders).filter((o) => o.seller === u.id || o.buyer === u.id).sort((a, b) => b.updatedAt - a.updatedAt);
+  const reqs = Object.values(D.requests).filter((r) => r.user === u.id || r.witness === u.id).sort((a, b) => b.updatedAt - a.updatedAt);
+  const role = (o) => (o.seller === u.id ? 'seller' : 'buyer');
+  const needs = (o) => (o.seller === u.id && o.status === 'awaiting_seller') || (o.buyer === u.id && o.status === 'accepted');
+  const open = (o) => o.status === 'awaiting_seller' || o.status === 'accepted';
+  const todo = orders.filter(needs).map((o) => orderCard(o, role(o))).concat(reqs.filter((r) => r.status === 'pending' && r.witness === u.id).map((r) => reqCard(r, u.id)));
+  const wait = orders.filter((o) => open(o) && !needs(o)).map((o) => orderCard(o, role(o))).concat(reqs.filter((r) => r.status === 'pending' && r.user === u.id).map((r) => reqCard(r, u.id)));
+  const done = orders.filter((o) => !open(o)).map((o) => orderCard(o, role(o))).concat(reqs.filter((r) => r.status !== 'pending').map((r) => reqCard(r, u.id)));
+  const sec = (t, list, empty) => '<div class="sectionh">' + t + '</div>' + (list.length ? '<div class="stack">' + list.join('') + '</div>' : '<p class="empty">' + empty + '</p>');
+  return '<div class="head"><h2>Confirmations</h2></div>' + sec('Needs your answer', todo, 'Nothing to confirm right now.') + sec('Waiting for others', wait, 'Nothing is waiting.') + sec('Earlier', done, 'Finished confirmations show up here.');
+}
+
+/* ---------- history ---------- */
+const GROUPS = { all: null, shop: ['buy', 'sale', 'refund', 'slot'], money: ['transfer', 'donation', 'payment', 'start'], bank: ['savings', 'interest', 'loan'], invest: ['invest'] };
+function histBodyHtml() {
+  const g = GROUPS[S.hist], q = (S.hq || '').trim().toLowerCase();
+  const rows = D.ledger.filter((l) => (!g || g.indexOf(l.type) >= 0) && (!q || l.label.toLowerCase().indexOf(q) >= 0));
+  let inn = 0, out = 0;
+  rows.forEach((l) => { if (l.where === 'savings') return; if (l.delta > 0) inn += l.delta; else out += -l.delta; });
+  return '<div class="stats" style="grid-template-columns:1fr 1fr;margin:8px 0 14px"><div class="stat"><span class="small muted">In</span><b class="pos">+' + fmt(inn) + '</b></div><div class="stat"><span class="small muted">Out</span><b class="neg">-' + fmt(out) + '</b></div></div>' +
+    '<div class="card">' + (rows.length ? '<div class="list">' + rows.map((l) => '<div class="li"><div class="grow"><div>' + esc(l.label) + '</div><div class="tiny muted">' + when(l.ts) + (l.where === 'savings' ? ' · added to savings' : '') + '</div></div><b class="' + (l.where === 'savings' ? '' : l.delta >= 0 ? 'pos' : 'neg') + '" style="' + (l.where === 'savings' ? 'color:#b9831c' : '') + '">' + (l.delta >= 0 ? '+' : '-') + fmt(Math.abs(l.delta)) + '</b></div>').join('') + '</div>' : '<p class="empty">' + (q || g ? 'Nothing matches.' : 'Nothing here yet.') + '</p>') + '</div>';
+}
+function viewHist(u) {
+  return '<div class="head"><h2>Purchase history</h2></div><input id="hq" class="input search" type="search" placeholder="Search your history" value="' + esc(S.hq || '') + '" autocomplete="off"><div class="chips" style="margin-top:8px">' + [['all', 'All'], ['shop', 'Shop'], ['money', 'Money'], ['bank', 'Bank'], ['invest', 'Invest']].map((c) => '<button class="' + (S.hist === c[0] ? 'on' : '') + '" data-act="hist" data-v="' + c[0] + '">' + c[1] + '</button>').join('') + '</div><div id="histbody">' + histBodyHtml() + '</div>';
+}
+
+/* ---------- payment (card in real life) ---------- */
+let payDraft = null;
+function viewPay(u) {
+  const recent = D.ledger.filter((l) => l.type === 'payment').slice(0, 8);
+  return '<div class="head"><h2>Payment</h2></div><div class="card"><p class="muted small">Use this when you buy something in real life with your physical card, not in the app shop. Enter the card number of who you pay, the amount and what you bought. You check it once more, then enter your PIN on the keypad.</p>' +
+    cardField('p_card', 'Card number of who you pay') + amtField('p_amt') + '<label class="field"><span>What did you buy?</span><input id="p_what" class="input" maxlength="60" placeholder="for example: ice cream"></label>' + '<button class="btn primary block" style="margin-top:18px" data-act="payReview">Pay with my card</button></div>' +
+    '<div class="sectionh">Recent card payments</div><div class="card">' + (recent.length ? '<div class="list">' + recent.map((l) => '<div class="li"><div class="grow">' + esc(l.label) + '<div class="tiny muted">' + when(l.ts) + '</div></div><b class="' + (l.delta >= 0 ? 'pos' : 'neg') + '">' + (l.delta >= 0 ? '+' : '-') + fmt(Math.abs(l.delta)) + '</b></div>').join('') + '</div>' : '<p class="empty">No card payments yet.</p>') + '</div>';
+}
+
+/* ---------- settings ---------- */
+function viewSettings(u) {
+  const rule = (t) => '<li>' + t + '</li>';
+  return '<div class="head"><h2>Settings</h2></div><div class="stack">' +
+    '<div class="card"><h3>My card</h3><div class="row sp" style="margin-top:8px"><span class="muted">Name</span><b>' + esc(u.name) + '</b></div><div class="row sp"><span class="muted">Card number</span><span class="cardnum">' + esc(fmtCard(u.card)) + '</span></div>' +
+    '<div class="row wrapx" style="margin-top:12px"><button class="btn sm" data-act="editName">Change name</button><button class="btn sm" data-act="newCardDlg">New card number</button><button class="btn sm" data-act="changePin">Change PIN</button><button class="btn sm" data-act="changeCode">Change login code</button></div></div>' +
+    '<div class="card"><h3>My shop</h3><p class="small muted" style="margin:6px 0 10px">' + esc(u.shop.name) + '</p><div class="row wrapx"><button class="btn sm" data-act="place">Shop name</button><button class="btn sm" data-act="sections">Sections</button></div></div>' +
+    '<div class="card"><h3>Live sync</h3><p class="small muted" style="margin:6px 0 10px">' + (db.mode === 'live' ? 'Connected. Everything updates live on every phone.' : 'Demo mode: your data is only on this device.') + '</p><button class="btn sm" data-act="goLive">' + (db.mode === 'live' ? 'Connection settings' : 'Set up live sync') + '</button></div>' +
+    '<div class="card"><h3>The rules</h3><ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.7">' +
+    rule('Everyone starts with <b>' + fmt(CFG.START) + ' bucks</b>.') + rule('The bank lends <b>' + fmt(CFG.LOAN_MAX) + ' bucks</b> at most.') + rule('Savings grow <b>' + Math.round(CFG.RATE * 100) + '% per day</b> (up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks). A witness approves put-in and take-out.') +
+    rule('<b>' + CFG.FREE_SLOTS + ' items</b> can be in your shop at once. An extra slot costs <b>' + fmt(CFG.SLOT_PRICE) + ' bucks</b>.') + rule('At most <b>' + CFG.DONATION_MAX + ' donations</b> in a shop.') + rule('Bucks are held until the seller confirms and you confirm you got it.') + '</ul></div>' +
+    '<button class="btn danger block" data-act="logout">Log out</button></div>';
+}
+function dlgLive() {
+  const cur = (() => { try { return localStorage.getItem('bucks-fb') || ''; } catch (e) { return ''; } })();
+  dialog('<h2>Live sync</h2><p class="muted small">To share bucks between phones, connect a free Firebase project (see README, step 2). Paste the config from Firebase here, or put it in <b>firebase-config.js</b>.</p>' +
+    '<label class="field"><span>Firebase config</span><textarea id="f_cfg" class="input" placeholder="apiKey: &quot;AIza…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot;" style="font-size:13px">' + esc(cur ? Object.keys(JSON.parse(cur)).length + ' values saved' : '') + '</textarea></label>' +
+    '<div class="actions"><button class="btn ghost" data-act="doDemo">Back to demo</button><button class="btn primary" data-act="doLive">Save &amp; restart</button></div><button class="btn ghost block" style="margin-top:10px" data-act="close">Close</button>');
+}
+function parseFbConfig(text) {
+  const o = {}; let m; const re = /([A-Za-z_]+)\s*:\s*["']([^"']*)["']/g;
+  while ((m = re.exec(text))) o[m[1]] = m[2];
+  return o;
+}
+function confirmDlg(title, text, label, act, id, danger) {
+  dialog('<h2>' + title + '</h2><p class="muted" style="margin-top:6px">' + text + '</p><div class="actions"><button class="btn ghost" data-act="close">Back</button><button class="btn ' + (danger ? 'danger' : 'primary') + '" data-act="' + act + '" data-id="' + (id || '') + '">' + label + '</button></div>');
+}
+
+/* ---------- click handlers ---------- */
+const H = {
+  close: closeDlg,
+  pk: (el) => pk(el.dataset.k),
+  shopF: (el) => { S.shopF = el.dataset.v; schedule(); },
+  sheetF: (el) => { S.sf = el.dataset.v; schedule(); },
+  whF: (el) => { S.wf = el.dataset.v; schedule(); },
+  toInvest: () => { const c = document.getElementById('investcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  copyCard: () => {
+    const t = fmtCard(me().card);
+    const done = () => toast('Card number copied', 'good'), fail = () => toast('Could not copy. Your number: ' + t);
+    try { navigator.clipboard.writeText(t).then(done, fail); } catch (e) { fail(); }
+  },
+  bell: () => { if (!S.notifOpen) { S.seenBefore = seenAt(S.uid); markSeen(S.uid); S.notifOpen = true; } else S.notifOpen = false; schedule(); },
+  notifGo: (el) => { S.notifOpen = false; S.tab = el.dataset.tab; S.shop = null; window.scrollTo(0, 0); schedule(); },
+  tab: (el) => { S.tab = el.dataset.tab; S.shop = null; window.scrollTo(0, 0); schedule(); },
+  goTab: (el) => H.tab(el),
+  shopSub: (el) => { S.shopSub = el.dataset.v; schedule(); },
+  mySub: (el) => { S.mySub = el.dataset.v; schedule(); },
+  view: (el) => { S.view = el.dataset.v; schedule(); },
+  hist: (el) => { S.hist = el.dataset.v; schedule(); },
+  openShop: (el) => openShop(el.dataset.id),
+  closeShop: () => { S.shop = null; S.sq = ''; S.sf = 'all'; S.ss = 'default'; schedule(); },
+  /* start */
+  goRegister: () => { S.start = 'register'; schedule(); },
+  goLogin: () => { S.start = 'login'; schedule(); },
+  startBack: () => { S.start = 'welcome'; schedule(); },
+  enter: () => { S.start = 'welcome'; S.newCard = null; schedule(); },
+  doRegister: () => {
+    const name = v('r_name').trim(), code = v('r_code');
+    if (!name) return toast('Please enter your name.', 'err');
+    if (code.length < 4) return toast('Your login code needs at least 4 letters or numbers.', 'err');
+    pinTwice({ title: 'Choose your PIN', action: 'Make your card, <b>' + esc(name) + '</b>', detail: 'The PIN is 4 digits. You use it to pay and to approve things.', onBoth: async (pin) => {
+      const r = await api.register({ name: name, code: code, pin: pin });
+      await afterLogin(r.uid); S.start = 'card'; S.newCard = r.card; closeDlg(); schedule();
+    } });
+  },
+  doLogin: () => run(async () => { const uid = await api.login(v('l_card'), v('l_code')); await afterLogin(uid); schedule(); }, null, true),
+  /* home money */
+  send: dlgSend,
+  doSend: () => {
+    const a = parseBucks(v('f_amt')), card = normCard(v('f_card')), note = v('f_note');
+    if (!card) return toast('Enter the card number of who you send to.', 'err');
+    if (a == null || a <= 0) return toast('Enter an amount, like 5 or 2.50.', 'err');
+    const to = Object.values(D.users).find((u) => u.card === card);
+    if (!to) return toast('That card number does not exist.', 'err');
+    if (to.id === S.uid) return toast("You can't send bucks to yourself.", 'err');
+    if (a > me().balance) return toast("You don't have enough bucks.", 'err');
+    askPin({ action: 'Send <b>' + fmt(a) + ' bucks</b> to <b>' + esc(to.name) + '</b>', detail: note ? 'Note: ' + esc(note) : '', okMsg: 'Sent ' + fmt(a) + ' bucks', onDone: (pin) => api.transfer(S.uid, pin, card, a, note) });
+  },
+  bank: (el) => dlgBank(el.dataset.kind),
+  doBank: (el) => {
+    const a = parseBucks(v('f_amt')), kind = el.dataset.kind, wit = Object.values(D.users).find((u) => u.card === v('f_wit'));
+    if (a == null || a <= 0) return toast('Enter an amount.', 'err');
+    if (!wit) return toast('Pick a witness.', 'err');
+    askPin({ action: (kind === 'deposit' ? 'Put <b>' + fmt(a) + ' bucks</b> in savings' : 'Take <b>' + fmt(a) + ' bucks</b> out of savings'), detail: 'Witness: <b>' + esc(wit.name) + '</b> approves it with their own PIN.', okMsg: 'Sent! Your witness can approve it now.', onDone: (pin) => api.requestBank(S.uid, pin, kind, a, wit.card) });
+  },
+  witness: dlgWitness,
+  doWitness: (el) => {
+    const id = el.dataset.id, ok = el.dataset.ok === '1', r = D.requests[id];
+    if (!r) return;
+    if (!ok) { run(() => api.answerBank(S.uid, '', id, false), 'Declined', true).then(() => dlgWitness()); return; }
+    askPin({ title: 'Approve as witness', lead: 'You are about to approve', action: '<b>' + esc(r.userName) + '</b> wants to ' + (r.kind === 'deposit' ? 'put <b>' + fmt(r.amount) + ' bucks</b> in savings' : 'take <b>' + fmt(r.amount) + ' bucks</b> out of savings'), detail: 'Only approve if they are really with you.', okMsg: 'Approved', keepOpen: true, after: dlgWitness, onDone: (pin) => api.answerBank(S.uid, pin, id, true) });
+  },
+  cancelBank: (el) => run(() => api.cancelBank(S.uid, el.dataset.id), 'Request cancelled', true),
+  borrow: () => dlgLoan('borrow'), repay: () => dlgLoan('repay'),
+  doLoan: (el) => {
+    const a = parseBucks(v('f_amt')), b = el.dataset.kind === 'borrow';
+    if (a == null || a <= 0) return toast('Enter an amount.', 'err');
+    askPin({ action: b ? 'Borrow <b>' + fmt(a) + ' bucks</b> from the bank' : 'Pay back <b>' + fmt(a) + ' bucks</b> to the bank', okMsg: b ? 'Borrowed ' + fmt(a) + ' bucks' : 'Paid back ' + fmt(a) + ' bucks', onDone: (pin) => b ? api.borrow(S.uid, pin, a) : api.repay(S.uid, pin, a) });
+  },
+  company: (el) => dlgCompany(el.dataset.id),
+  doTrade: (el) => {
+    const q = parseInt(v('f_qty'), 10), buy = el.dataset.side === 'buy', id = el.dataset.id, c = COMPANIES.find((x) => x.id === id);
+    if (!(q >= 1)) return toast('Pick how many shares.', 'err');
+    const price = Market.price(id, Date.now());
+    askPin({ action: (buy ? 'Buy ' : 'Sell ') + '<b>' + q + ' share' + (q === 1 ? '' : 's') + '</b> of <b>' + esc(c.name) + '</b>', detail: fmt(price) + ' bucks each · total ' + fmt(price * q) + ' bucks', okMsg: buy ? 'Shares bought' : 'Shares sold', onDone: (pin) => buy ? api.buyShares(S.uid, pin, id, q) : api.sellShares(S.uid, pin, id, q) });
+  },
+  /* shopping */
+  buy: (el) => dlgBuy(el.dataset.id, false), buyCombo: (el) => dlgBuy(el.dataset.id, true),
+  doBuy: (el) => {
+    const q = parseInt(v('f_qty'), 10) || 1, combo = el.dataset.combo === '1', id = el.dataset.id, it = combo ? D.combos[id] : D.items[id];
+    if (!it) return toast('This is not available anymore.', 'err');
+    const unit = combo ? comboInfo(it, D.items).price : finalPrice(it);
+    askPin({ action: 'Buy <b>' + esc(it.title) + '</b>' + (q > 1 ? ' ×' + q : ''), detail: 'Total <b>' + fmt(unit * q) + ' bucks</b>. Your bucks are held until the seller confirms and you confirm you received it.', okMsg: 'Ordered! Your bucks are held until it is confirmed.', onDone: (pin) => api.buy(S.uid, pin, combo ? { comboId: id, qty: q } : { itemId: id, qty: q }) });
+  },
+  donate: (el) => dlgDonate(el.dataset.id),
+  doDonate: (el) => {
+    const a = parseBucks(v('f_amt')), it = D.items[el.dataset.id];
+    if (a == null || a <= 0) return toast('Enter an amount.', 'err');
+    if (!it) return toast('This donation is gone.', 'err');
+    askPin({ action: 'Donate <b>' + fmt(a) + ' bucks</b> to <b>' + esc(it.title) + '</b>', detail: 'The bucks go straight to ' + esc((D.users[it.owner] || {}).name || 'them') + '.', okMsg: 'Thank you for donating!', onDone: (pin) => api.donate(S.uid, pin, it.id, a) });
+  },
+  /* managing */
+  addItem: () => dlgItem(), editItem: (el) => dlgItem(D.items[el.dataset.id]),
+  pickPhoto: () => { const f = $('#f_file'); if (f) f.click(); },
+  doSaveItem: (el) => {
+    const id = el.dataset.id, price = parseBucks(v('f_price') || '0');
+    if (price == null) return toast('Enter a valid price, like 12 or 12.50.', 'err');
+    let section = v('f_sec'), newSec = '';
+    if (section === '__new') { newSec = v('f_newsec').trim(); section = newSec; }
+    const stock = parseInt(v('f_stock'), 10);
+    const data = { title: v('f_title'), type: v('f_type'), price: price, stock: isNaN(stock) ? 0 : stock, section: section, neededDate: v('f_date'), description: v('f_desc'), discount: parseInt(v('f_disc'), 10) || 0, inStock: $('#f_instock').checked, forSale: $('#f_forsale').checked, photo: formPhoto };
+    run(async () => {
+      const secs = me().sections || [];
+      if (newSec && secs.indexOf(newSec) < 0) await api.setSections(S.uid, secs.concat([newSec]));
+      if (id) await api.updateItem(S.uid, id, data); else await api.createItem(S.uid, data);
+    }, id ? 'Saved' : 'Item added');
+  },
+  delItem: (el) => confirmDlg('Delete this?', 'It will be removed from your shop for good.', 'Delete', 'doDelItem', el.dataset.id, true),
+  doDelItem: (el) => run(() => api.deleteItem(S.uid, el.dataset.id), 'Deleted'),
+  addJar: () => dlgJar(), editJar: (el) => dlgJar(D.items[el.dataset.id]),
+  doSaveJar: (el) => { const id = el.dataset.id, data = { title: v('f_title'), description: v('f_desc'), photo: formPhoto }; run(() => id ? api.updateItem(S.uid, id, data) : api.createItem(S.uid, Object.assign({ kind: 'donation' }, data)), 'Saved'); },
+  addCombo: () => dlgCombo(), editCombo: (el) => dlgCombo(D.combos[el.dataset.id]),
+  delCombo: (el) => confirmDlg('Delete this combo?', 'The items stay in your shop.', 'Delete', 'doDelCombo', el.dataset.id, true),
+  doDelCombo: (el) => run(() => api.deleteCombo(S.uid, el.dataset.id), 'Deleted'),
+  doSaveCombo: (el) => {
+    const id = el.dataset.id, val = comboFormValue();
+    if (val == null) return toast('Enter a valid combo price.', 'err');
+    let section = v('f_sec'), newSec = '';
+    if (section === '__new') { newSec = v('f_newsec').trim(); section = newSec; }
+    const data = { title: v('f_title'), itemIds: Array.prototype.map.call(document.querySelectorAll('.f_citem:checked'), (e) => e.value), mode: v('f_mode'), value: val, section: section };
+    run(async () => {
+      const secs = me().sections || [];
+      if (newSec && secs.indexOf(newSec) < 0) await api.setSections(S.uid, secs.concat([newSec]));
+      if (id) await api.updateCombo(S.uid, id, data); else await api.createCombo(S.uid, data);
+    }, 'Combo saved');
+  },
+  sections: dlgSections,
+  addSection: () => { const n = v('f_newsec').trim(); if (!n) return; run(() => api.setSections(S.uid, (me().sections || []).concat([n])), null, true).then(dlgSections); },
+  delSection: (el) => {
+    const n = el.dataset.name;
+    run(async () => {
+      for (const it of Object.values(D.items)) if (it.owner === S.uid && it.section === n) await api.updateItem(S.uid, it.id, { section: '' });
+      await api.setSections(S.uid, (me().sections || []).filter((s) => s !== n));
+    }, null, true).then(dlgSections);
+  },
+  buySlot: () => dialog('<h2>Buy a shop slot</h2><p class="muted">One more item can be in your shop at the same time. It costs <b>' + fmt(CFG.SLOT_PRICE) + ' bucks</b>.</p>' + actions('Cancel', 'Next', 'doBuySlot')),
+  doBuySlot: () => askPin({ action: 'Buy an extra shop slot for <b>' + fmt(CFG.SLOT_PRICE) + ' bucks</b>', okMsg: 'You have a new slot!', onDone: (pin) => api.buySlot(S.uid, pin) }),
+  place: dlgPlace,
+  doPlace: () => run(() => api.setShop(S.uid, { name: v('f_sname') }), 'Shop name saved'),
+  /* orders */
+  sellerYes: (el) => run(() => api.sellerAnswer(S.uid, el.dataset.id, true), 'Sale confirmed', true),
+  sellerNo: (el) => confirmDlg('Decline this sale?', 'The buyer gets their bucks back and the item goes back into stock.', 'Decline', 'doSellerNo', el.dataset.id, true),
+  doSellerNo: (el) => run(() => api.sellerAnswer(S.uid, el.dataset.id, false), 'Declined · buyer refunded'),
+  cancelOrder: (el) => confirmDlg('Cancel your order?', 'You get your bucks back.', 'Cancel order', 'doCancelOrder', el.dataset.id, true),
+  doCancelOrder: (el) => run(() => api.cancelOrder(S.uid, el.dataset.id), 'Order cancelled · bucks returned'),
+  received: (el) => confirmDlg('Did you get it?', 'Only confirm if you really received it. The bucks go to the seller right now.', 'Yes, I received it', 'doReceived', el.dataset.id),
+  doReceived: (el) => run(() => api.buyerReceived(S.uid, el.dataset.id, true), 'Thanks! The seller got the bucks.'),
+  notReceived: (el) => confirmDlg('Not received?', 'You get your bucks back and the seller sees that it did not arrive.', 'Refund me', 'doNotReceived', el.dataset.id, true),
+  doNotReceived: (el) => run(() => api.buyerReceived(S.uid, el.dataset.id, false), 'Refunded'),
+  /* payment */
+  payReview: () => {
+    const a = parseBucks(v('p_amt')), what = v('p_what').trim(), card = normCard(v('p_card'));
+    if (!card) return toast('Enter the card number of who you pay.', 'err');
+    if (a == null || a <= 0) return toast('Enter an amount.', 'err');
+    if (!what) return toast('Write down what you bought.', 'err');
+    const to = Object.values(D.users).find((u) => u.card === card);
+    if (!to) return toast('That card number does not exist.', 'err');
+    payDraft = { card: card, a: a, what: what, name: to.name };
+    dialog('<h2>Confirm payment</h2><div class="card flat" style="margin-top:10px"><div class="row sp"><span class="muted">To</span><b>' + esc(to.name) + '</b></div><div class="row sp"><span class="muted">For</span><b>' + esc(what) + '</b></div><div class="row sp"><span class="muted">Amount</span><b style="font-size:22px">' + fmt(a) + ' bucks</b></div></div>' +
+      '<p class="small muted" style="margin-top:10px">Only confirm if you really bought this in real life.</p><div class="actions"><button class="btn ghost" data-act="close">Not yet</button><button class="btn primary" data-act="doPay">Yes, I bought it</button></div>');
+  },
+  doPay: () => { const d = payDraft; askPin({ action: 'Pay <b>' + fmt(d.a) + ' bucks</b> to <b>' + esc(d.name) + '</b>', detail: 'For: ' + esc(d.what), okMsg: 'Paid ' + fmt(d.a) + ' bucks', onDone: async (pin) => { await api.payInPerson(S.uid, pin, d.card, d.a, d.what); payDraft = null; } }); },
+  /* settings */
+  editName: () => dialog('<h2>Change name</h2><label class="field"><span>Your name</span><input id="f_name" class="input" maxlength="24" value="' + esc(me().name) + '" data-focus></label>' + actions('Cancel', 'Save', 'doName')),
+  doName: () => run(() => api.changeName(S.uid, v('f_name')), 'Name changed'),
+  newCardDlg: () => dialog('<h2>New card number</h2><p class="muted small">You get a new number. Your bucks, shop and history stay. Friends need your new number to send you bucks.</p>' + actions('Cancel', 'Next', 'doNewCard')),
+  doNewCard: () => askPin({ action: 'Get a <b>new card number</b>', detail: 'Your bucks, shop and history stay.', onDone: async (pin) => { const c = await api.newCard(S.uid, pin); toast('Your new card: ' + fmtCard(c), 'good'); } }),
+  changePin: () => askPin({ title: 'Your current PIN', action: 'Change your <b>PIN</b>', detail: 'First enter your current PIN.', keepOpen: true, onDone: async (old) => {
+    pinTwice({ title: 'Choose a new PIN', action: 'Change your <b>PIN</b>', keepOpen: true, onBoth: async (np) => {
+      try { await api.changePin(S.uid, old, np); closeDlg(); toast('PIN changed', 'good'); }
+      catch (e) { toast(e && e.userFacing ? e.message : 'Something went wrong.', 'err'); H.changePin(); }
+    } });
+  } }),
+
+  changeCode: () => dialog('<h2>Change login code</h2><label class="field"><span>Current code</span><input id="f_old" class="input" type="password"></label><label class="field"><span>New code (at least 4 characters)</span><input id="f_new" class="input" type="password"></label>' + actions('Cancel', 'Save', 'doCode')),
+  doCode: () => run(() => api.changeCode(S.uid, v('f_old'), v('f_new')), 'Login code changed'),
+  logout: () => confirmDlg('Log out?', 'You can log in again with your card number and login code.', 'Log out', 'doLogout'),
+  doLogout: () => { closeDlg(); logout(); },
+  goLive: (el, e) => { if (e) e.preventDefault(); dlgLive(); },
+  doLive: () => {
+    const cfg = parseFbConfig(v('f_cfg'));
+    if (!cfg.apiKey || !cfg.projectId) return toast('I could not find apiKey and projectId in that text.', 'err');
+    try { localStorage.setItem('bucks-fb', JSON.stringify(cfg)); } catch (e) { return toast('Could not save on this device.', 'err'); }
+    location.reload();
+  },
+  doDemo: () => { try { localStorage.removeItem('bucks-fb'); } catch (e) { /* ignore */ } location.reload(); }
+};
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'dlg') return closeDlg();
+  if (S.notifOpen && !e.target.closest('.notifpanel') && !e.target.closest('[data-act="bell"]')) { S.notifOpen = false; schedule(); }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const fn = H[el.dataset.act];
+  const ae = document.activeElement;
+  if (ae && ae !== el && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && !el.contains(ae)) ae.blur(); /* iPads keep the keyboard open when you tap a button */
+  if (fn) fn(el, e);
+});
+document.addEventListener('change', (e) => {
+  const t = e.target, c = t.dataset && t.dataset.chg;
+  if (c === 'tgl') {
+    run(() => api.updateItem(S.uid, t.dataset.id, { [t.dataset.field]: t.checked }), null, true).then(() => schedule());
+  } else if (c === 'sheetSort') {
+    S.ss = t.value; schedule();
+  } else if (c === 'secSel') {
+    const n = $('#f_newsec'); if (n) { n.style.display = t.value === '__new' ? 'block' : 'none'; if (t.value === '__new') n.focus(); }
+  } else if (t.id === 'f_file' && t.files && t.files[0]) {
+    readPhoto(t.files[0]).then((d) => { formPhoto = d; const b = $('#photoBox'); if (b) b.innerHTML = '<img src="' + d + '" alt="">'; }).catch(() => toast('That picture could not be read.', 'err'));
+  }
+  if (t.id === 'f_mode' || (t.classList && t.classList.contains('f_citem'))) updateComboPreview();
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.fmt === 'card') {
+    const n = normCard(t.value).slice(0, 22); t.value = fmtCard(n);
+  } else if (t.id === 'shopq') {
+    S.shopQ = t.value; const l = $('#shoplist'); if (l) l.innerHTML = shopListHtml(me());
+  } else if (t.id === 'sheetq') {
+    S.sq = t.value; const l = $('#sheetbody'); if (l && S.shop) l.innerHTML = sheetBodyHtml(S.shop);
+  } else if (t.id === 'wq') {
+    S.wq = t.value; const l = $('#whlist'); if (l) l.innerHTML = warehouseHtml(S.uid);
+  } else if (t.id === 'hq') {
+    S.hq = t.value; const l = $('#histbody'); if (l) l.innerHTML = histBodyHtml();
+  } else if (t.id === 'f_qty') {
+    const box = $('#buybox'), tot = $('#f_total');
+    if (box && tot) tot.textContent = fmt(parseInt(box.dataset.unit, 10) * (parseInt(t.value, 10) || 0));
+  } else if (t.id === 'f_disc' || t.id === 'f_price') updateDisc();
+  else if (t.id === 'f_val') updateComboPreview();
+});
+
+/* ---------- clock + boot ---------- */
+let lastHour = Market.hourOf(Date.now());
+const dayNow = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+let lastDay = dayNow();
+setInterval(() => {
+  const c = $('#countdown'), now = Date.now();
+  if (c) c.textContent = countdown(Math.max(0, Market.nextChange(now) - now));
+  const h = Market.hourOf(now);
+  if (h !== lastHour) { lastHour = h; schedule(true); }
+  const d = dayNow();
+  if (d !== lastDay) { lastDay = d; if (S.uid && api) api.settle(S.uid).catch(() => {}); }
+}, 1000);
+
+(async function boot() {
+  let cfg = window.BUCKS_FIREBASE;
+  if (window.BUCKS_PREVIEW) cfg = null;
+  else if (!cfg || !cfg.apiKey) { try { cfg = JSON.parse(localStorage.getItem('bucks-fb') || 'null'); } catch (e) { cfg = null; } }
+  if (cfg && cfg.apiKey) {
+    try { db = await BDB.makeFirebaseDB(cfg); }
+    catch (e) { console.error(e); setTimeout(() => toast('Could not reach Firebase, so this is demo mode for now.', 'err'), 600); }
+  }
+  if (!db) {
+    let storage; try { localStorage.setItem('bucks-t', '1'); localStorage.removeItem('bucks-t'); storage = localStorage; } catch (e) { storage = undefined; }
+    db = new BDB.MemDB(window.BUCKS_PREVIEW ? undefined : storage, 'bucks-demo-v1');
+  }
+  api = Core.create(db);
+  if (window.BUCKS_PREVIEW) { S.uid = await window.BUCKS_PREVIEW(api, db); S.grace = Date.now() + 6000; }
+  startSubs(); schedule();
+  if (S.uid) api.settle(S.uid).catch(() => {});
+  window.__bucks = { api: api, db: db, S: S, D: D, switchTo: (uid) => { S.notifOpen = false; S.tab = 'home'; S.shop = null; closeDlg(); return afterLogin(uid).then(() => schedule()); } };
+  if (window.BUCKS_PREVIEW_READY) window.BUCKS_PREVIEW_READY();
+})();
+
+})();
+</script>
+</body>
+</html>

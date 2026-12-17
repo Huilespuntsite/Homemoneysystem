@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Bucks keeps its data in these collections. The app checks PINs and money rules itself,
+    // so everyone who has your Firebase config can read and write them (see README, "How safe is it?").
+    match /{col}/{doc} {
+      allow read, write: if col in ['users', 'cards', 'items', 'combos', 'orders', 'requests', 'ledger'];
+    }
+  }
+}
