@@ -305,8 +305,8 @@ input[type=range]{width:100%;accent-color:var(--green)}
     const appMod = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-app.js');
     const fs = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore.js');
     const app = appMod.initializeApp(config);
-    /* long-polling auto-detect helps on iPads and strict networks; undefined values are skipped instead of throwing */
-    const f = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true });
+    /* long polling works on school and filtered networks where streaming is blocked; undefined values are skipped instead of throwing */
+    const f = fs.initializeFirestore(app, { experimentalForceLongPolling: true, ignoreUndefinedProperties: true });
     const wrap = (s, id) => Object.assign({}, s.data(), { id: id });
     return {
       mode: 'live',
@@ -1160,7 +1160,8 @@ window.addEventListener('error', (e) => { if (e && e.message && !/ResizeObserver
 window.addEventListener('unhandledrejection', (e) => { const r = e && e.reason; if (r && r.userFacing) return; showCrash((r && (r.message || r.code)) || String(r)); });
 const dbErrShown = {};
 window.addEventListener('bucks-db-error', (e) => {
-  const d = e.detail || {}; if (dbErrShown[d.code]) return; dbErrShown[d.code] = 1;
+  const d = e.detail || {}; lastDbErr = (d.code === 'permission-denied' ? 'Firebase says no (permission denied): the rules are not published yet, or are different from firestore.rules.' : 'Firebase problem: ' + (d.code || '') + ' ' + (d.message || '')); if (!D.ready.users) schedule();
+  if (dbErrShown[d.code]) return; dbErrShown[d.code] = 1;
   toast(d.code === 'permission-denied' ? 'Live sync is blocked. In Firebase, paste the rules from firestore.rules and press Publish.' : 'Live sync problem: ' + (d.code || d.message || 'unknown'), 'err');
 });
 
@@ -1187,6 +1188,14 @@ function closeDlg() {
   d.classList.remove('open'); d.innerHTML = '';
   formPhoto = '';
 }
+function errText(e) {
+  if (e && e.userFacing) return e.message;
+  const code = String((e && e.code) || ''), msg = String((e && e.message) || e || '');
+  if (/permission-denied/.test(code) || /permission/i.test(msg)) return 'Firebase says no (permission denied). In Firebase open Firestore, then Rules. Paste the rules from firestore.rules and press Publish.';
+  if (/not-found|failed-precondition/.test(code)) return 'Firebase cannot find a Firestore database (Native mode, Standard edition). Check that you created one. (' + code + ')';
+  if (/unavailable|offline/i.test(code + msg)) return 'Cannot reach Firebase. Check your internet and try again.';
+  return 'Something went wrong. (' + (code || msg || 'unknown').slice(0, 140) + ')';
+}
 async function run(fn, okMsg, keepOpen) {
   lastRunOk = false;
   if (busy) return;
@@ -1198,7 +1207,7 @@ async function run(fn, okMsg, keepOpen) {
     if (okMsg) toast(okMsg, 'good');
     return r;
   } catch (e) {
-    toast(e && e.userFacing ? e.message : 'Something went wrong. Please try again.', 'err');
+    toast(errText(e), 'err');
     if (!(e && e.userFacing)) console.error(e);
   } finally { busy = false; }
 }
@@ -1339,11 +1348,20 @@ function render(soft) {
   try { renderMain(soft); }
   catch (e) { console.error(e); showCrash('Screen error: ' + (e && e.message || e)); }
 }
+const T0 = Date.now();
+let lastDbErr = '';
+function loadingHtml() {
+  const slow = Date.now() - T0 > 8000;
+  return '<div class="hero"><h1>Bucks</h1><p class="muted">' + (slow ? 'Still connecting…' : 'Loading…') + '</p>' + (slow ?
+    '<p class="small muted" style="margin-top:8px;word-break:break-word">' + esc(lastDbErr || 'No answer from Firebase yet. Rules you just published can take a minute to start working.') + '</p>' +
+    '<div class="row wrapx" style="margin-top:14px"><button class="btn sm primary" data-act="reloadApp">Try again</button><button class="btn sm" data-act="doDemo">Back to demo mode</button></div>' : '') + '</div>';
+}
+setTimeout(() => { if (typeof schedule === 'function') schedule(); }, 8300);
 function renderMain(soft) {
   const ae = document.activeElement;
   if (soft && ae && ae.closest && ae.closest('#app, #sheet') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'range') { deferred = true; return; }
   const app = $('#app');
-  if (!D.ready.users) { app.innerHTML = '<div class="hero"><h1>Bucks</h1><p class="muted">Loading…</p></div>'; return; }
+  if (!D.ready.users) { app.innerHTML = loadingHtml(); return; }
   const u = me();
   if (S.uid && !u) {
     if (Date.now() < S.grace) { app.innerHTML = '<div class="hero"><h1>Bucks</h1><p class="muted">Loading…</p></div>'; setTimeout(schedule, 300); return; }
