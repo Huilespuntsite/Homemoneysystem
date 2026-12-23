@@ -1353,10 +1353,23 @@ let lastDbErr = '';
 function loadingHtml() {
   const slow = Date.now() - T0 > 8000;
   return '<div class="hero"><h1>Bucks</h1><p class="muted">' + (slow ? 'Still connecting…' : 'Loading…') + '</p>' + (slow ?
-    '<p class="small muted" style="margin-top:8px;word-break:break-word">' + esc(lastDbErr || 'No answer from Firebase yet. Rules you just published can take a minute to start working.') + '</p>' +
+    '<p class="small muted" style="margin-top:8px;word-break:break-word">' + esc(lastDbErr || 'No answer from Firebase yet.') + '</p>' + (lastDiag ? '<p class="small" style="margin-top:8px;word-break:break-word"><b>' + esc(lastDiag) + '</b></p>' : '<p class="small muted" style="margin-top:8px">Testing the connection…</p>') +
     '<div class="row wrapx" style="margin-top:14px"><button class="btn sm primary" data-act="reloadApp">Try again</button><button class="btn sm" data-act="doDemo">Back to demo mode</button></div>' : '') + '</div>';
 }
-setTimeout(() => { if (typeof schedule === 'function') schedule(); }, 8300);
+let lastDiag = '';
+async function diagFirebase() {
+  const c = window.BUCKS_CFG; if (!c || !c.projectId) return;
+  const url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(c.projectId) + '/databases/(default)/documents/users?pageSize=1&key=' + encodeURIComponent(c.apiKey || '');
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+    let j = {}; try { j = await r.json(); } catch (e) { /* no json */ }
+    const m = j && j.error ? (j.error.status + ': ' + j.error.message) : '';
+    lastDiag = r.ok ? 'Test: Firebase answers fine (HTTP 200). Rules and database are OK, so the live connection itself is blocked on this network.' : 'Test: Firebase answered HTTP ' + r.status + (m ? ' · ' + m : '');
+  } catch (e) { lastDiag = 'Test: this device cannot reach firestore.googleapis.com (' + (e && e.name === 'AbortError' ? 'no answer in 8 seconds' : (e && e.message)) + '). A school network, VPN or content blocker is probably blocking it.'; }
+  schedule();
+}
+setTimeout(() => { if (typeof schedule === 'function') schedule(); if (!D.ready.users && window.BUCKS_CFG) diagFirebase(); }, 8300);
 function renderMain(soft) {
   const ae = document.activeElement;
   if (soft && ae && ae.closest && ae.closest('#app, #sheet') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'range') { deferred = true; return; }
@@ -2214,6 +2227,7 @@ setInterval(() => {
   let cfg = window.BUCKS_FIREBASE;
   if (window.BUCKS_PREVIEW) cfg = null;
   else if (!cfg || !cfg.apiKey) { try { cfg = JSON.parse(localStorage.getItem('bucks-fb') || 'null'); } catch (e) { cfg = null; } }
+  window.BUCKS_CFG = (cfg && cfg.apiKey) ? cfg : null;
   if (cfg && cfg.apiKey) {
     try { db = await BDB.makeFirebaseDB(cfg); }
     catch (e) { console.error(e); setTimeout(() => toast('Could not reach Firebase, so this is demo mode for now.', 'err'), 600); }
