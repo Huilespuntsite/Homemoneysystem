@@ -306,7 +306,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
     const fs = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore.js');
     const app = appMod.initializeApp(config);
     /* long polling works on school and filtered networks where streaming is blocked; undefined values are skipped instead of throwing */
-    const f = fs.initializeFirestore(app, { experimentalForceLongPolling: true, ignoreUndefinedProperties: true });
+    const f = fs.initializeFirestore(app, { experimentalForceLongPolling: true, ignoreUndefinedProperties: true }, config.databaseId || '(default)');
     const wrap = (s, id) => Object.assign({}, s.data(), { id: id });
     return {
       mode: 'live',
@@ -1359,13 +1359,13 @@ function loadingHtml() {
 let lastDiag = '';
 async function diagFirebase() {
   const c = window.BUCKS_CFG; if (!c || !c.projectId) return;
-  const url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(c.projectId) + '/databases/(default)/documents/users?pageSize=1&key=' + encodeURIComponent(c.apiKey || '');
+  const url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(c.projectId) + '/databases/' + encodeURIComponent(c.databaseId || '(default)') + '/documents/users?pageSize=1&key=' + encodeURIComponent(c.apiKey || '');
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
     const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
     let j = {}; try { j = await r.json(); } catch (e) { /* no json */ }
     const m = j && j.error ? (j.error.status + ': ' + j.error.message) : '';
-    lastDiag = r.ok ? 'Test: Firebase answers fine (HTTP 200). Rules and database are OK, so the live connection itself is blocked on this network.' : 'Test: Firebase answered HTTP ' + r.status + (m ? ' · ' + m : '');
+    lastDiag = r.ok ? 'Test: Firebase answers fine (HTTP 200, database ' + (c.databaseId || '(default)') + '). Rules and database are OK, so the live connection itself is blocked on this network.' : 'Test: Firebase answered HTTP ' + r.status + (m ? ' · ' + m : '');
   } catch (e) { lastDiag = 'Test: this device cannot reach firestore.googleapis.com (' + (e && e.name === 'AbortError' ? 'no answer in 8 seconds' : (e && e.message)) + '). A school network, VPN or content blocker is probably blocking it.'; }
   schedule();
 }
