@@ -192,6 +192,10 @@ input[type=range]{width:100%;accent-color:var(--green)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .track .st.on span{color:var(--green)}}
 :root[data-theme="dark"] .track .st.on span{color:var(--green)}
 
+.devbtn{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer}
+.card.flat{box-shadow:none;background:transparent;border:1px solid var(--line)}
+.crashbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:200;background:var(--surface);color:var(--ink);border:2px solid var(--red,#d64545);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+
 </style>
 </head>
 <body class="nobar">
@@ -301,7 +305,8 @@ input[type=range]{width:100%;accent-color:var(--green)}
     const appMod = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-app.js');
     const fs = await import('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore.js');
     const app = appMod.initializeApp(config);
-    const f = fs.getFirestore(app);
+    /* long-polling auto-detect helps on iPads and strict networks; undefined values are skipped instead of throwing */
+    const f = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true });
     const wrap = (s, id) => Object.assign({}, s.data(), { id: id });
     return {
       mode: 'live',
@@ -330,7 +335,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
         return fs.onSnapshot(
           q,
           (snap) => cb(snap.docs.map((d) => wrap(d, d.id))),
-          (err) => console.error('Firestore', col, err)
+          (err) => { console.error('Firestore', col, err); try { window.dispatchEvent(new CustomEvent('bucks-db-error', { detail: { col: col, code: err && err.code, message: err && err.message } })); } catch (e) { /* ignore */ } }
         );
       }
     };
@@ -1029,7 +1034,51 @@ input[type=range]{width:100%;accent-color:var(--green)}
       });
     }
 
+    /* ----- delete account ----- */
+    /* refs = ids of this person's own docs (the app knows them; a transaction cannot search). Everything is checked again here. */
+    async function deleteAccount(me, pin, refs) {
+      refs = refs || {};
+      const list = function (a) { return Array.isArray(a) ? a.slice(0, 300) : []; };
+      await db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        if (u.debt > 0) throw E('Pay back your loan of ' + fmt(u.debt) + ' bucks first.');
+        const ids = list(refs.orders);
+        for (let i = 0; i < ids.length; i++) {
+          const o = await t.get('orders', ids[i]);
+          if (o && (o.buyer === me || o.seller === me) && (o.status === 'awaiting_seller' || o.status === 'accepted')) throw E('You still have an open order. Finish or cancel it first.');
+        }
+        const rq = list(refs.requests);
+        for (let i = 0; i < rq.length; i++) {
+          const r = await t.get('requests', rq[i]);
+          if (r && r.status === 'pending' && (r.user === me || r.witness === me)) throw E('You still have a savings request waiting. Finish or cancel it first.');
+        }
+        const items = [], combos = [];
+        const it = list(refs.items);
+        for (let i = 0; i < it.length; i++) { const d = await t.get('items', it[i]); if (d && d.owner === me) items.push(d.id); }
+        const cb = list(refs.combos);
+        for (let i = 0; i < cb.length; i++) { const d = await t.get('combos', cb[i]); if (d && d.owner === me) combos.push(d.id); }
+        items.forEach(function (id) { t.del('items', id); });
+        combos.forEach(function (id) { t.del('combos', id); });
+        t.del('cards', u.card);
+        t.del('users', me);
+      });
+      /* the money history goes too (best effort, in small batches) */
+      const led = list(refs.ledger);
+      for (let i = 0; i < led.length; i += 100) {
+        const chunk = led.slice(i, i + 100);
+        try {
+          await db.tx(async function (t) {
+            const keep = [];
+            for (let j = 0; j < chunk.length; j++) { const l = await t.get('ledger', chunk[j]); if (l && l.user === me) keep.push(l.id); }
+            keep.forEach(function (id) { t.del('ledger', id); });
+          });
+        } catch (e) { /* leftover history is harmless */ }
+      }
+    }
+
     return {
+      deleteAccount: deleteAccount,
       register: register, login: login, settle: settle, changeName: changeName, changeCode: changeCode,
       changePin: changePin, newCard: newCard, setShop: setShop, setSections: setSections,
       transfer: transfer, payInPerson: payInPerson, donate: donate,
@@ -1076,6 +1125,44 @@ const D = { users: {}, items: {}, combos: {}, orders: {}, requests: {}, ledger: 
 let subs = [], busy = false, deferred = false, formPhoto = '';
 
 try { S.uid = localStorage.getItem('bucks-uid') || null; } catch (e) { /* private mode */ }
+
+/* ---------- this device: look, live sync, version ---------- */
+const VERSION = 'Bucks 2.0';
+const getTheme = () => { try { return localStorage.getItem('bucks-theme') || 'auto'; } catch (e) { return 'auto'; } };
+function applyTheme(v) {
+  const el = document.documentElement;
+  if (v === 'light' || v === 'dark') el.setAttribute('data-theme', v); else el.removeAttribute('data-theme');
+}
+applyTheme(getTheme());
+function themeButtons() {
+  const cur = getTheme();
+  return '<div class="row wrapx">' + [['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map((o) =>
+    '<button class="btn sm ' + (cur === o[0] ? 'primary' : '') + '" data-act="setTheme" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
+}
+function dlgDevice() {
+  const live = db && db.mode === 'live';
+  dialog('<h2>Settings</h2><p class="small muted" style="margin-top:2px">' + VERSION + ' · household bank</p>' +
+    '<p class="small muted" style="margin:10px 0 14px">These settings are for this device only. Account settings (name, PIN, code) are in the Settings tab after you log in.</p>' +
+    '<div class="card flat"><h3>Look</h3><div style="margin-top:8px">' + themeButtons() + '</div></div>' +
+    '<div class="card flat" style="margin-top:10px"><h3>Live sync</h3><p class="small muted" style="margin:6px 0 10px">' + (live ? 'Connected. Everything updates live on every phone.' : 'Demo mode: your data stays on this device.') + '</p>' +
+    '<button class="btn sm" data-act="goLive">' + (live ? 'Connection settings' : 'Set up live sync') + '</button></div>' +
+    '<button class="btn ghost block" style="margin-top:14px" data-act="close">Close</button>');
+}
+
+/* ---------- never a blank screen: show what went wrong ---------- */
+function showCrash(msg) {
+  let el = document.getElementById('crash');
+  if (!el) { el = document.createElement('div'); el.id = 'crash'; el.className = 'crashbar'; document.body.appendChild(el); }
+  el.innerHTML = '<b>Something went wrong</b><div class="small" style="margin:4px 0 10px;word-break:break-word">' + esc(String(msg).slice(0, 300)) + '</div>' +
+    '<div class="row wrapx"><button class="btn sm primary" data-act="reloadApp">Reload</button><button class="btn sm" data-act="doDemo">Back to demo mode</button><button class="btn sm ghost" data-act="hideCrash">Hide</button></div>';
+}
+window.addEventListener('error', (e) => { if (e && e.message && !/ResizeObserver/.test(e.message)) showCrash(e.message); });
+window.addEventListener('unhandledrejection', (e) => { const r = e && e.reason; if (r && r.userFacing) return; showCrash((r && (r.message || r.code)) || String(r)); });
+const dbErrShown = {};
+window.addEventListener('bucks-db-error', (e) => {
+  const d = e.detail || {}; if (dbErrShown[d.code]) return; dbErrShown[d.code] = 1;
+  toast(d.code === 'permission-denied' ? 'Live sync is blocked. In Firebase, paste the rules from firestore.rules and press Publish.' : 'Live sync problem: ' + (d.code || d.message || 'unknown'), 'err');
+});
 
 /* ---------- small ui helpers ---------- */
 function toast(msg, kind) {
@@ -1249,6 +1336,10 @@ function schedule(soft) {
 document.addEventListener('focusout', () => { if (deferred) { deferred = false; setTimeout(() => schedule(true), 80); } });
 
 function render(soft) {
+  try { renderMain(soft); }
+  catch (e) { console.error(e); showCrash('Screen error: ' + (e && e.message || e)); }
+}
+function renderMain(soft) {
   const ae = document.activeElement;
   if (soft && ae && ae.closest && ae.closest('#app, #sheet') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'range') { deferred = true; return; }
   const app = $('#app');
@@ -1288,11 +1379,12 @@ function renderStart() {
       '<button class="btn primary block" style="margin-top:20px" data-act="doLogin">Log in</button></div>';
     return;
   }
-  app.innerHTML = '<div class="hero"><div class="bankcard"><div class="chipicon"></div><div class="num">nl0550 •••• •••• •••• ••••</div><div class="small">Bucks · household bank</div></div>' +
+  app.innerHTML = '<button class="devbtn" data-act="device" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC.gear + '</svg></button>' +
+    '<div class="hero"><div class="bankcard"><div class="chipicon"></div><div class="num">nl0550 •••• •••• •••• ••••</div><div class="small">Bucks · household bank</div></div>' +
     '<h1>Bucks</h1><p class="muted" style="margin:6px 0 22px">Your own money, shop and bank. You don\'t have a card yet.</p>' +
     '<button class="btn primary block" data-act="goRegister">Get my card</button>' +
     '<button class="btn ghost block" style="margin-top:10px" data-act="goLogin">I already have a card</button>' +
-    (db && db.mode === 'demo' ? '<p class="tiny muted" style="margin-top:22px;text-align:center">Demo mode: everything stays on this device until live sync is set up.</p>' : '') + '</div>';
+    (db && db.mode === 'demo' ? '<p class="tiny muted" style="margin-top:22px;text-align:center">Demo mode: everything stays on this device until live sync is set up.</p>' : '') + '<p class="tiny muted" style="margin-top:14px;text-align:center">' + VERSION + '</p></div>';
 }
 async function afterLogin(uid) {
   S.uid = uid; S.start = 'welcome'; S.grace = Date.now() + 6000;
@@ -1802,7 +1894,7 @@ function viewPay(u) {
 /* ---------- settings ---------- */
 function viewSettings(u) {
   const rule = (t) => '<li>' + t + '</li>';
-  return '<div class="head"><h2>Settings</h2></div><div class="stack">' +
+  return '<div class="head"><h2>Settings</h2><span class="chip">' + VERSION + '</span></div><div class="stack">' +
     '<div class="card"><h3>My card</h3><div class="row sp" style="margin-top:8px"><span class="muted">Name</span><b>' + esc(u.name) + '</b></div><div class="row sp"><span class="muted">Card number</span><span class="cardnum">' + esc(fmtCard(u.card)) + '</span></div>' +
     '<div class="row wrapx" style="margin-top:12px"><button class="btn sm" data-act="editName">Change name</button><button class="btn sm" data-act="newCardDlg">New card number</button><button class="btn sm" data-act="changePin">Change PIN</button><button class="btn sm" data-act="changeCode">Change login code</button></div></div>' +
     '<div class="card"><h3>My shop</h3><p class="small muted" style="margin:6px 0 10px">' + esc(u.shop.name) + '</p><div class="row wrapx"><button class="btn sm" data-act="place">Shop name</button><button class="btn sm" data-act="sections">Sections</button></div></div>' +
@@ -1810,7 +1902,10 @@ function viewSettings(u) {
     '<div class="card"><h3>The rules</h3><ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.7">' +
     rule('Everyone starts with <b>' + fmt(CFG.START) + ' bucks</b>.') + rule('The bank lends <b>' + fmt(CFG.LOAN_MAX) + ' bucks</b> at most.') + rule('Savings grow <b>' + Math.round(CFG.RATE * 100) + '% per day</b> (up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks). A witness approves put-in and take-out.') +
     rule('<b>' + CFG.FREE_SLOTS + ' items</b> can be in your shop at once. An extra slot costs <b>' + fmt(CFG.SLOT_PRICE) + ' bucks</b>.') + rule('At most <b>' + CFG.DONATION_MAX + ' donations</b> in a shop.') + rule('Bucks are held until the seller confirms and you confirm you got it.') + '</ul></div>' +
-    '<button class="btn danger block" data-act="logout">Log out</button></div>';
+    '<div class="card"><h3>This device</h3><p class="small muted" style="margin:6px 0 10px">Look of the app on this phone only.</p>' + themeButtons() + '</div>' +
+    '<button class="btn danger block" data-act="logout">Log out</button>' +
+    '<div class="card"><h3>Delete my account</h3><p class="small muted" style="margin:6px 0 10px">Removes your card, shop and history for good. This cannot be undone.</p><button class="btn sm danger" data-act="deleteAcct">Delete my account</button></div>' +
+    '<p class="tiny muted" style="text-align:center">' + VERSION + '</p></div>';
 }
 function dlgLive() {
   const cur = (() => { try { return localStorage.getItem('bucks-fb') || ''; } catch (e) { return ''; } })();
@@ -2007,6 +2102,32 @@ const H = {
   doCode: () => run(() => api.changeCode(S.uid, v('f_old'), v('f_new')), 'Login code changed'),
   logout: () => confirmDlg('Log out?', 'You can log in again with your card number and login code.', 'Log out', 'doLogout'),
   doLogout: () => { closeDlg(); logout(); },
+  device: () => dlgDevice(),
+  reloadApp: () => location.reload(),
+  hideCrash: () => { const c = document.getElementById('crash'); if (c) c.remove(); },
+  setTheme: (el) => { try { localStorage.setItem('bucks-theme', el.dataset.v); } catch (e) { /* ignore */ } applyTheme(el.dataset.v); if (document.getElementById('dlg') && !S.uid) dlgDevice(); else schedule(); },
+  deleteAcct: () => {
+    const u = me();
+    const mine = (col) => Object.values(D[col]).filter((x) => x.owner === S.uid).map((x) => x.id);
+    const open = Object.values(D.orders).some((o) => (o.buyer === S.uid || o.seller === S.uid) && (o.status === 'awaiting_seller' || o.status === 'accepted'));
+    const pend = Object.values(D.requests).some((r) => r.status === 'pending' && (r.user === S.uid || r.witness === S.uid));
+    const lose = [];
+    if (u.balance > 0) lose.push('<b>' + fmt(u.balance) + '</b> bucks in your balance');
+    if (u.savings > 0) lose.push('<b>' + fmt(u.savings) + '</b> bucks in savings');
+    if (Object.keys(u.holdings || {}).length) lose.push('your shares');
+    const why = u.debt > 0 ? 'Pay back your loan of ' + fmt(u.debt) + ' bucks first.' : open ? 'You still have an open order. Finish or cancel it first.' : pend ? 'You still have a savings request waiting. Finish or cancel it first.' : '';
+    dialog('<h2>Delete my account?</h2><p class="muted" style="margin-top:6px">Your card <b>' + esc(fmtCard(u.card)) + '</b>, your shop, all your items and combos and your history are deleted for good.</p>' +
+      (lose.length ? '<p class="small neg" style="margin-top:10px">You lose ' + lose.join(', ') + '. Send them to someone first if you want to keep them.</p>' : '') +
+      (why ? '<div class="note" style="margin-top:12px">' + why + '</div><button class="btn ghost block" style="margin-top:12px" data-act="close">Back</button>' :
+        '<div class="actions"><button class="btn ghost" data-act="close">Back</button><button class="btn danger" data-act="doDeleteAcct">Next: enter PIN</button></div>'));
+    S.delRefs = { items: mine('items'), combos: mine('combos'), ledger: D.ledger.filter((l) => l.user === S.uid).map((l) => l.id),
+      orders: Object.values(D.orders).filter((o) => o.buyer === S.uid || o.seller === S.uid).map((o) => o.id),
+      requests: Object.values(D.requests).filter((r) => r.user === S.uid || r.witness === S.uid).map((r) => r.id) };
+  },
+  doDeleteAcct: () => askPin({ title: 'Delete my account', action: '<b>Delete my account</b> for good', detail: 'Enter your PIN to confirm.', okMsg: 'Your account is deleted', onDone: async (pin) => {
+    await api.deleteAccount(S.uid, pin, S.delRefs || {});
+    const gone = S.uid; try { localStorage.removeItem('bucks-seen-' + gone); } catch (e) { /* ignore */ }
+  }, after: () => logout() }),
   goLive: (el, e) => { if (e) e.preventDefault(); dlgLive(); },
   doLive: () => {
     const cfg = parseFbConfig(v('f_cfg'));
