@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
 .cardcopy{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;cursor:pointer;flex:none}
 .bankcard .num{min-width:0}
 /* ---- quick action tiles ---- */
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:12px 4px;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer}
 .tile svg{width:26px;height:26px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile:active{transform:scale(.96)}
@@ -370,7 +370,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
     DIV_RATE: 0.01,          // daily dividend: 1% of your shares' value
     SET_BONUS: 0.25, SET_MIN: 3, // a mixed set of 3+ kinds of goods pays 25% extra
     SELL_BONUS: 0.05, SELL_BONUS_MAX: 200, // the bank adds 5% on every sale you finish
-    SAVINGS_CAP: 50000,      // max 500 bucks in savings (keeps the economy sane)
+    SAVINGS_CAP: Number.MAX_SAFE_INTEGER, // no limit on savings
     PRICE_STEP: 0.05,        // every second a share moves by -5% up to +5%
     REVERT: 0.003,           // a gentle pull back to the starting price, so prices stay in a playable range
     INVEST_FREE: 10,         // you start with the first 10 companies
@@ -521,6 +521,11 @@ input[type=range]{width:100%;accent-color:var(--green)}
     }
     function secOf(t) { return Math.max(0, Math.floor((t - CFG.EPOCH) / 1000)); }
     function company(id) {
+      if (id.slice(0, 2) === 'g:') {   /* goods have their own live market */
+        const b = COMPANIES.find(function (x) { return x.id === id.slice(2); });
+        if (!b) throw E('Unknown goods.');
+        return { id: id, start: Math.max(20, Math.round(b.start * 0.02)), min: 10 };
+      }
       const c = COMPANIES.find(function (x) { return x.id === id; });
       if (!c) throw E('Unknown company.');
       return c;
@@ -533,11 +538,11 @@ input[type=range]{width:100%;accent-color:var(--green)}
       if (a.n <= upto) {
         const seed = idSeed(c.id), cap = c.start * 8;
         for (let i = a.n; i <= upto; i++) {
-          if (i === 0) { a.v[0] = Math.max(CFG.MIN_PRICE, c.start * (0.8 + 0.4 * rnd(seed ^ 0x5BD1E995, day))); continue; }
+          if (i === 0) { a.v[0] = Math.max(c.min || CFG.MIN_PRICE, c.start * (0.8 + 0.4 * rnd(seed ^ 0x5BD1E995, day))); continue; }
           const prev = a.v[i - 1];
           let r = (rnd(seed, day * DAY_SEC + i) * 2 - 1) * CFG.PRICE_STEP + CFG.REVERT * (c.start - prev) / c.start;
           if (r > CFG.PRICE_STEP) r = CFG.PRICE_STEP; else if (r < -CFG.PRICE_STEP) r = -CFG.PRICE_STEP;
-          a.v[i] = Math.min(cap, Math.max(CFG.MIN_PRICE, prev * (1 + r)));
+          a.v[i] = Math.min(cap, Math.max(c.min || CFG.MIN_PRICE, prev * (1 + r)));
         }
         a.n = upto + 1;
       }
@@ -560,7 +565,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
     function price(id, t) {
       const c = company(id), sec = secOf(t), day = Math.floor(sec / DAY_SEC);
       const base = dayData(c, day, sec - day * DAY_SEC)[sec - day * DAY_SEC];
-      return Math.round(Math.max(CFG.MIN_PRICE, base * factor(id, t)));
+      return Math.round(Math.max(c.min || CFG.MIN_PRICE, base * factor(id, t)));
     }
     return {
       secOf: secOf,
@@ -675,7 +680,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
   function goodsName(id) { return GOODS[id] || 'Goody'; }
   function goodsPerTick(shares) { return shares > 0 ? Math.min(10, 1 + Math.floor(shares / 5)) : 0; }
   function goodsTickOf(t) { return Math.floor(t / CFG.GOODS_MS); }
-  function goodsWorth(id, t) { return Math.max(1, Math.round(Market.price(id, t) * CFG.GOODS_RATE)); }
+  function goodsWorth(id, t) { return Market.price('g:' + id, t); }
   /* what the goods would be right now (pure; the stored value is updated when you act) */
   function goodsNow(u, t) {
     const g = Object.assign({}, u.goods || {});
@@ -687,6 +692,17 @@ input[type=range]{width:100%;accent-color:var(--green)}
   function sharesValue(u, t) { return Object.keys(u.holdings || {}).reduce(function (n, id) { return n + Market.price(id, t) * u.holdings[id].shares; }, 0); }
   function dividendNow(u, t) { return Math.floor(sharesValue(u, t) * CFG.DIV_RATE); }
   function dailyReward(streak) { return CFG.DAILY_BASE + CFG.DAILY_STEP * (Math.min(streak, CFG.DAILY_MAXSTREAK) - 1); }
+  const ACH = [
+    { id: 'save', name: 'Saver', text: 'Have any bucks in savings', reward: 50, test: function (u) { return savingsTotal(u) > 0; } },
+    { id: 'save5', name: 'Big saver', text: 'Have 100 bucks in savings in total', reward: 200, test: function (u) { return savingsTotal(u) >= 10000; } },
+    { id: 'accts', name: 'Account collector', text: 'Open a second savings account', reward: 100, test: function (u) { return (u.accts || []).length >= 1; } },
+    { id: 'share', name: 'Investor', text: 'Own shares of a company', reward: 50, test: function (u) { return Object.keys(u.holdings || {}).length >= 1; } },
+    { id: 'share3', name: 'Spread out', text: 'Own shares of 3 different companies', reward: 150, test: function (u) { return Object.keys(u.holdings || {}).length >= 3; } },
+    { id: 'boss', name: 'Company boss', text: 'Make a decision for a company', reward: 100, test: function (u) { return (u.decCount || 0) >= 1; } },
+    { id: 'friend', name: 'Good friend', text: 'Add a trusted person', reward: 50, test: function (u) { return (u.trusted || []).length >= 1; } },
+    { id: 'shop', name: 'Shopkeeper', text: 'Put an item in your shop', reward: 100, test: function (u) { return (u.listedCount || 0) >= 1; } },
+    { id: 'rich', name: 'Rich', text: 'Have 500 bucks in your balance', reward: 250, test: function (u) { return u.balance >= 50000; } }
+  ];
   function savingsAccounts(u) {
     const out = [{ i: 0, name: 'Main savings', amt: u.savings || 0 }];
     (u.accts || []).forEach(function (a, k) { out.push({ i: k + 1, name: a.name, amt: a.amt || 0 }); });
@@ -1093,8 +1109,23 @@ input[type=range]{width:100%;accent-color:var(--green)}
       if (!Number.isInteger(amount) || amount <= 0) throw E('Enter an amount.');
       if (kind === 'deposit') {
         if (u.balance < amount) throw E("You don't have enough bucks.");
-        if (have + amount > CFG.SAVINGS_CAP) throw E('This account can hold at most ' + fmt(CFG.SAVINGS_CAP) + ' bucks. You can add ' + fmt(Math.max(0, CFG.SAVINGS_CAP - have)) + ' more.');
       } else if (have < amount) throw E('You only have ' + fmt(have) + ' bucks in this account.');
+    }
+    async function moveSavings(me, pin, kind, amount, acct) {
+      if (kind !== 'deposit' && kind !== 'withdraw') throw E('Pick put in or take out.');
+      acct = acct | 0;
+      return db.tx(async function (t) {
+        const raw = await need(t, 'users', me, 'Account not found.');
+        checkPin(raw, pin);
+        const u = withInterest(raw, now());
+        validateBank(u, kind, amount, acct);
+        const sg = kind === 'deposit' ? 1 : -1;
+        u.balance -= sg * amount;
+        if (acct === 0) u.savings += sg * amount;
+        else u.accts = u.accts.map(function (x, k) { return k === acct - 1 ? { name: x.name, amt: x.amt + sg * amount } : x; });
+        t.set('users', me, u);
+        ledger(t, me, -sg * amount, (kind === 'deposit' ? 'Put in ' : 'Took out of ') + (acct === 0 ? 'savings' : acctName(u, acct)), 'savings');
+      });
     }
     async function requestBank(me, pin, kind, amount, witnessCard, acct) {
       acct = acct | 0;
@@ -1306,6 +1337,37 @@ input[type=range]{width:100%;accent-color:var(--green)}
       });
     }
 
+    async function claimAchievement(me, id) {
+      const a = ACH.find(function (x) { return x.id === id; });
+      if (!a) throw E('Unknown goal.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        if ((u.ach || {})[id]) throw E('You already got this one.');
+        if (!a.test(u)) throw E('You have not reached this goal yet.');
+        u.ach = Object.assign({}, u.ach); u.ach[id] = true;
+        u.balance += a.reward; t.set('users', me, u);
+        ledger(t, me, a.reward, 'Goal reached: ' + a.name, 'bonus');
+        return a.reward;
+      });
+    }
+
+    async function buyGoods(me, pin, companyId, qty) {
+      qty = Math.floor(qty);
+      if (!(qty >= 1 && qty <= 9999)) throw E('Pick how many.');
+      if (!COMPANIES.some(function (x) { return x.id === companyId; })) throw E('Unknown goods.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        accrue(u, now());
+        const w = goodsWorth(companyId, now()), cost = w * qty;
+        if (u.balance < cost) throw E("You don't have enough bucks.");
+        u.balance -= cost; u.goods = Object.assign({}, u.goods); u.goods[companyId] = (u.goods[companyId] || 0) + qty;
+        t.set('users', me, u);
+        ledger(t, me, -cost, 'Bought ' + qty + ' ' + goodsName(companyId) + (qty > 1 ? 's' : '') + ' at ' + fmt(w) + ' each', 'goods');
+        return w;
+      });
+    }
+
     /* ----- delete account ----- */
     /* refs = ids of this person's own docs (the app knows them; a transaction cannot search). Everything is checked again here. */
     async function deleteAccount(me, pin, refs) {
@@ -1414,7 +1476,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
     }
 
     return {
-      deleteAccount: deleteAccount, claimDaily: claimDaily, claimDividend: claimDividend, sellSet: sellSet, buySavingsAccount: buySavingsAccount, unlockWithPin: unlockWithPin, sellGoods: sellGoods, giveGoods: giveGoods,
+      deleteAccount: deleteAccount, claimAchievement: claimAchievement, buyGoods: buyGoods, moveSavings: moveSavings, claimDaily: claimDaily, claimDividend: claimDividend, sellSet: sellSet, buySavingsAccount: buySavingsAccount, unlockWithPin: unlockWithPin, sellGoods: sellGoods, giveGoods: giveGoods,
       addTrusted: addTrusted,
       removeTrusted: removeTrusted,
       decide: decide,
@@ -1433,7 +1495,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
 
   const out = {
     create: create, CFG: CFG, COMPANIES: COMPANIES, Market: Market, fmt: fmt, parseBucks: parseBucks,
-    normCard: normCard, fmtCard: fmtCard, finalPrice: finalPrice, comboInfo: comboInfo, slotLimit: slotLimit, isUnlocked: isUnlocked, dividendNow: dividendNow, dailyReward: dailyReward, goodsName: goodsName, goodsPerTick: goodsPerTick, goodsWorth: goodsWorth, goodsNow: goodsNow, goodsTickOf: goodsTickOf, savingsAccounts: savingsAccounts, savingsTotal: savingsTotal, unlockedCount: unlockedCount, questionFor: questionFor, decisionPower: decisionPower, DEC: DEC, DECISIONS_COUNT: DECISIONS.length, DECISIONS_TEST_ONLY: DECISIONS, sha256: sha256
+    normCard: normCard, fmtCard: fmtCard, finalPrice: finalPrice, comboInfo: comboInfo, slotLimit: slotLimit, isUnlocked: isUnlocked, ACH: ACH, dividendNow: dividendNow, dailyReward: dailyReward, goodsName: goodsName, goodsPerTick: goodsPerTick, goodsWorth: goodsWorth, goodsNow: goodsNow, goodsTickOf: goodsTickOf, savingsAccounts: savingsAccounts, savingsTotal: savingsTotal, unlockedCount: unlockedCount, questionFor: questionFor, decisionPower: decisionPower, DEC: DEC, DECISIONS_COUNT: DECISIONS.length, DECISIONS_TEST_ONLY: DECISIONS, sha256: sha256
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = out;
   else root.BucksCore = out;
@@ -1679,7 +1741,7 @@ function notify(c) {
     });
     primed.orders = true;
   } else if (c === 'requests') {
-    Object.values(D.requests).forEach((r) => {
+    [].forEach((r) => {
       const prev = seen.requests[r.id]; seen.requests[r.id] = r.updatedAt;
       if (!primed.requests || prev === r.updatedAt) return;
       if (r.witness === S.uid && r.status === 'pending') toast(r.userName + ' needs you as witness: ' + (r.kind === 'deposit' ? 'put in ' : 'take out ') + fmt(r.amount) + ' bucks', 'good');
@@ -1816,7 +1878,6 @@ function todoCount(uid) {
     if (o.seller === uid && o.status === 'awaiting_seller') n++;
     if (o.buyer === uid && o.status === 'accepted') n++;
   });
-  Object.values(D.requests).forEach((r) => { if (r.witness === uid && r.status === 'pending') n++; });
   return n;
 }
 /* ---------- notifications: built from the live data, so they are the same on every phone ---------- */
@@ -1835,7 +1896,7 @@ function computeNotifs(uid) {
       else if (o.status === 'declined') out.push({ id: 'o' + o.id, ts: o.updatedAt, kind: 'bad', tab: 'conf', text: o.sellerName + ' declined ' + q + '. You got your bucks back.' });
     }
   });
-  Object.values(D.requests).forEach((r) => {
+  [].forEach((r) => {
     const what = (r.kind === 'deposit' ? 'put ' : 'take ') + fmt(r.amount) + ' bucks ' + (r.kind === 'deposit' ? 'in' : 'out of') + ' savings' + acctTxt(r);
     if (r.witness === uid && r.status === 'pending') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'todo', tab: 'home', text: r.userName + ' needs you as witness to ' + what + '. Use PIN input.' });
     else if (r.user === uid && r.status === 'approved') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'good', tab: 'hist', text: r.witnessName + ' approved your savings ' + r.kind + '.' });
@@ -1895,30 +1956,32 @@ function dlgMoreCos() {
 function refreshMarket() {
   const u = me(); if (!u || document.hidden) return;
   refreshGoods();
+  const gl = document.getElementById('gmlist'); if (gl) gl.innerHTML = gmRows(u);
+  const gv = document.getElementById('gmview'); if (gv) gv.innerHTML = gmView(gv.dataset.id, u);
   const l = document.getElementById('invlist'); if (l) l.innerHTML = investRows(u);
   const hv = document.getElementById('hvval'); if (hv) hv.textContent = fmt(holdingsValue(u));
   const cv = document.getElementById('coview'); if (cv) cv.innerHTML = coviewHtml(cv.dataset.id, u);
 }
 function viewHome(u) {
-  const pendingW = Object.values(D.requests).filter((r) => r.witness === u.id && r.status === 'pending').length;
   const now = Date.now(), hv = holdingsValue(u);
   const rows = investRows(u);
   return '<div class="stack">' +
     '<div class="bankcard"><div class="row sp"><div class="row" style="gap:12px;position:relative;z-index:1"><div class="chipicon"></div><svg class="contactless" viewBox="0 0 24 24"><path d="M8 8a6 6 0 010 8M12 5.5a10 10 0 010 13M16 3a14 14 0 010 18"/></svg></div><span class="wordmark">BUCKS</span></div>' +
     '<div><div class="num" style="position:relative;z-index:1">' + esc(fmtCard(u.card)) + '</div>' +
     '<div class="row sp" style="margin-top:12px;align-items:flex-end;position:relative;z-index:1"><div><div class="small" style="opacity:.85">Balance</div><div class="bal">' + fmt(u.balance) + ' <span class="small">bucks</span></div></div><div style="text-align:right;min-width:0"><div class="tiny" style="opacity:.8">Card holder</div><b class="clamp1" style="display:block;max-width:130px;margin-left:auto">' + esc(u.name) + '</b><button class="cardcopy" data-act="copyCard" aria-label="Copy card number" style="margin-top:6px">Copy number</button></div></div></div></div>' +
-    '<div class="tiles"><button class="tile" data-act="send"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Send</button><button class="tile" data-act="goTab" data-tab="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Pay</button><button class="tile" data-act="bank" data-kind="deposit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 12h6"/></svg>Save</button><button class="tile" data-act="toInvest"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>Invest</button></div>' +
+    '<div class="tiles"><button class="tile" data-act="send"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Send</button><button class="tile" data-act="goTab" data-tab="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Pay</button><button class="tile" data-act="bank" data-kind="deposit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 12h6"/></svg>Save</button><button class="tile" data-act="inventory"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v9"/></svg>Stuff</button><button class="tile" data-act="toInvest"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>Invest</button></div>' +
     '<div class="stats"><div class="stat"><span class="small muted">Savings</span>' + B(savingsTotal(u)) + '</div><div class="stat"><span class="small muted">Debt</span><b class="' + (u.debt ? 'neg' : '') + '">' + fmt(u.debt) + '</b></div><div class="stat"><span class="small muted">Shares</span><b id="hvval">' + fmt(hv) + '</b></div></div>' +
     '<div class="card"><div class="row sp"><h3>Savings</h3><span class="chip gold">+' + Math.round(CFG.RATE * 100) + '% every day</span></div>' +
-    '<p class="small muted" style="margin:6px 0 12px">Interest is added on top of everything you saved (compound). Each account holds up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks. A second person has to witness every put-in and take-out.</p>' +
+    '<p class="small muted" style="margin:6px 0 12px">Interest is added on top of everything you saved (compound).</p>' +
     '<div class="list">' + savingsAccounts(u).map((a) => '<div class="li"><div class="grow"><b>' + esc(a.name) + '</b><div class="small muted">' + fmt(a.amt) + ' bucks</div></div><button class="btn sm" data-act="bank" data-kind="deposit" data-acct="' + a.i + '">Put in</button><button class="btn sm" data-act="bank" data-kind="withdraw" data-acct="' + a.i + '">Take out</button></div>').join('') + '</div>' +
     '<div class="row wrapx" style="margin-top:12px">' + (savingsAccounts(u).length < CFG.SAVINGS_ACCT_MAX ? '<button class="btn" data-act="newAcct">New account · ' + fmt(CFG.SAVINGS_ACCT_PRICE) + ' bucks</button>' : '<span class="small muted" style="align-self:center">You have all ' + CFG.SAVINGS_ACCT_MAX + ' accounts.</span>') +
-    '<button class="btn gold" data-act="witness">PIN input' + (pendingW ? ' <span class="badge">' + pendingW + '</span>' : '') + '</button></div></div>' +
+    '</div></div>' +
     '<div class="card"><div class="row sp"><h3>Bank loan</h3><span class="chip ' + (u.debt ? 'red' : 'green') + '">' + (u.debt ? 'You owe ' + fmt(u.debt) : 'No debt') + '</span></div>' +
     '<p class="small muted" style="margin:6px 0 12px">You can borrow up to ' + fmt(CFG.LOAN_MAX) + ' bucks from the bank. Pay it back whenever you like.</p>' +
     '<div class="row"><button class="btn" data-act="borrow">Borrow</button><button class="btn" data-act="repay"' + (u.debt ? '' : ' disabled') + '>Pay back</button></div></div>' +
     '<div class="card" id="investcard"><div class="row sp"><h3>Invest</h3><span class="chip blue">Prices move every second</span></div>' + investHead(u) + '<div class="list" id="invlist">' + rows + '</div></div>' +
- '<div class="card" id="earnbox">' + earnInner(u) + '</div>' +
+ '<div class="card" id="earnbox">' + earnInner(u) + '</div><div class="card" id="achbox">' + achHtml(u) + '</div>' +
+    '<div class="card" id="gmbox">' + gmInner(u) + '</div>' +
     '<div class="card" id="goodsbox" data-tick="' + goodsTickOf(Date.now()) + '">' + goodsInner(u, Date.now()) + '</div></div>';
 }
 function earnInner(u) {
@@ -1932,10 +1995,68 @@ function earnInner(u) {
     '<div class="li"><div class="grow"><b>Mixed set of goods</b><div class="tiny muted">Sell one of each kind together for ' + Math.round(Core.CFG.SET_BONUS * 100) + '% extra. Needs ' + Core.CFG.SET_MIN + ' kinds (you have ' + kinds + ').</div></div><button class="btn sm primary" data-act="sellSet"' + (kinds < Core.CFG.SET_MIN ? ' disabled' : '') + '>Sell set</button></div>' +
     '<div class="li"><div class="grow"><b>Shop bonus</b><div class="tiny muted">The bank adds ' + Math.round(Core.CFG.SELL_BONUS * 100) + '% (up to ' + fmt(Core.CFG.SELL_BONUS_MAX) + ' bucks) on top of every sale you finish.</div></div></div></div>';
 }
+function achHtml(u) {
+  return '<div class="row sp"><h3>Goals</h3><span class="chip gold">One time each</span></div><p class="small muted" style="margin:6px 0 10px">Reach a goal and claim bucks right away.</p><div class="list">' +
+    Core.ACH.map((g) => { const done = (u.ach || {})[g.id], ok = !done && g.test(u);
+      return '<div class="li"><div class="grow"><b>' + esc(g.name) + '</b><div class="tiny muted">' + esc(g.text) + ' · ' + fmt(g.reward) + ' bucks</div></div>' +
+        (done ? '<span class="chip green">Done</span>' : '<button class="btn sm ' + (ok ? 'primary' : '') + '" data-act="claimAch" data-id="' + g.id + '"' + (ok ? '' : ' disabled') + '>Claim</button>') + '</div>'; }).join('') + '</div>';
+}
+function gmRows(u) {
+  const now = Date.now(), q = (S.gq || '').trim().toLowerCase(), g = u.goods ? goodsNow(u, now) : {};
+  const list = COMPANIES.filter((c) => !q || (goodsName(c.id) + ' ' + c.name).toLowerCase().indexOf(q) >= 0)
+    .sort((a, b) => ((g[b.id] || 0) > 0) - ((g[a.id] || 0) > 0) || goodsName(a.id).localeCompare(goodsName(b.id)));
+  return list.map((c) => {
+    const h = Market.history('g:' + c.id, now, 24, 5), p = h[h.length - 1], ch = (p / h[0] - 1) * 100, own = g[c.id] || 0;
+    return '<div class="li" data-act="goodsCo" data-id="' + c.id + '" style="cursor:pointer"><div class="grow"><b>' + esc(goodsName(c.id)) + '</b>' + (own ? ' <span class="chip green">' + own + ' owned</span>' : '') + '<div class="tiny muted">' + esc(c.name) + '</div></div>' +
+      spark(h, 70, 26) + '<div style="text-align:right;min-width:74px"><b>' + fmt(p) + '</b><div class="tiny ' + (ch >= 0 ? 'pos' : 'neg') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</div></div></div>';
+  }).join('') || '<p class="small muted">Nothing found.</p>';
+}
+function gmInner(u) {
+  return '<div class="row sp"><h3>Goods market</h3><span class="chip blue">Prices move every second</span></div>' +
+    '<p class="small muted" style="margin:6px 0 10px">Every kind of goods has its own price that moves up or down every second. Buy low, sell high. The % is the change over the last 2 minutes.</p>' +
+    '<label class="field"><input id="gmq" class="input" placeholder="Search goods or company" autocomplete="off" value="' + esc(S.gq || '') + '"></label>' +
+    '<div class="list" id="gmlist" style="max-height:52vh;overflow:auto">' + gmRows(u) + '</div>';
+}
+function gmView(id, u) {
+  const c = COMPANIES.find((x) => x.id === id), now = Date.now(), key = 'g:' + id;
+  const h = Market.history(key, now, 48, 5), p = h[h.length - 1], d = (p / h[0] - 1) * 100, own = goodsNow(u, now)[id] || 0;
+  return '<div class="row sp"><div><h2>' + esc(goodsName(id)) + '</h2><span class="muted small">from ' + esc(c.name) + '</span></div><div style="text-align:right"><b style="font-size:24px">' + fmt(p) + '</b><div class="small ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '') + d.toFixed(1) + '% (4 min)</div></div></div>' +
+    '<div style="margin:12px 0">' + spark(h, 320, 90).replace('class="spark"', 'class="spark" style="width:100%;height:auto"') + '</div>' +
+    '<div class="card flat small">You have <b>' + own + '</b>' + (own ? ' worth <b>' + fmt(own * p) + '</b>' : '') + ' · you have <b>' + fmt(u.balance) + '</b> bucks</div>';
+}
+function dlgGoodsMarket(id) {
+  const u = me();
+  dialog('<div id="gmview" data-id="' + id + '">' + gmView(id, u) + '</div>' +
+    '<label class="field"><span>How many?</span><input id="f_qty" class="input" inputmode="numeric" value="1"></label>' +
+    '<p class="tiny muted" style="margin-top:-6px">The price changes every second. You pay or get the price at the moment you confirm.</p>' +
+    '<div class="actions"><button class="btn danger" data-act="doGm" data-id="' + id + '" data-side="sell">Sell</button><button class="btn primary" data-act="doGm" data-id="' + id + '" data-side="buy">Buy</button></div>' +
+    '<button class="btn ghost block" style="margin-top:10px" data-act="close">Close</button>');
+}
+function dlgInventory() {
+  const u = me(), now = Date.now(), g = goodsNow(u, now);
+  const goods = COMPANIES.filter((c) => g[c.id] > 0), shares = COMPANIES.filter((c) => ((u.holdings || {})[c.id] || {}).shares > 0);
+  const accts = savingsAccounts(u);
+  const bought = {};
+  Object.values(D.orders).forEach((o) => { if (o.buyer === u.id && o.status === 'completed') (o.lines || []).forEach((l) => { const k = l.title; bought[k] = (bought[k] || 0) + (l.qty || 1); }); });
+  const mine = Object.values(D.items).filter((i) => i.owner === u.id && i.kind === 'item');
+  const gv = goods.reduce((n, c) => n + g[c.id] * goodsWorth(c.id, now), 0), sv = holdingsValue(u), av = savingsTotal(u);
+  const sec = (title, body, empty) => '<h3 style="margin:16px 0 6px">' + title + '</h3>' + (body ? '<div class="list">' + body + '</div>' : '<p class="small muted">' + empty + '</p>');
+  const li = (name, sub, right) => '<div class="li"><div class="grow"><b>' + esc(name) + '</b><div class="tiny muted">' + esc(sub) + '</div></div><div style="text-align:right"><b>' + right + '</b></div></div>';
+  dialog('<h2>Your stuff</h2><div class="card flat small"><div class="row sp"><span>Balance</span><b>' + fmt(u.balance) + '</b></div><div class="row sp"><span>Savings</span><b>' + fmt(av) + '</b></div><div class="row sp"><span>Shares</span><b>' + fmt(sv) + '</b></div><div class="row sp"><span>Goods</span><b>' + fmt(gv) + '</b></div>' +
+    '<div class="row sp" style="border-top:1px solid var(--line,#ddd);margin-top:6px;padding-top:6px"><span><b>Total</b></span><b>' + fmt(u.balance + av + sv + gv - (u.debt || 0)) + '</b></div>' + (u.debt ? '<div class="tiny muted">Includes your loan of ' + fmt(u.debt) + ' bucks.</div>' : '') + '</div>' +
+    '<div style="max-height:56vh;overflow:auto">' +
+    sec('Goods', goods.map((c) => li(goodsName(c.id), 'from ' + c.name + ' · ' + fmt(goodsWorth(c.id, now)) + ' each', g[c.id] + ' × · ' + fmt(g[c.id] * goodsWorth(c.id, now)))).join(''), 'No goods yet.') +
+    sec('Shares', shares.map((c) => li(c.name, c.sector + ' · ' + fmt(Market.price(c.id, now)) + ' each', u.holdings[c.id].shares + ' × · ' + fmt(u.holdings[c.id].shares * Market.price(c.id, now)))).join(''), 'No shares yet.') +
+    sec('Savings accounts', accts.map((x) => li(x.name, 'Earns ' + Math.round(CFG.RATE * 100) + '% per day', fmt(x.amt))).join(''), '') +
+    sec('Things you bought', Object.keys(bought).map((k) => li(k, 'From shops', bought[k] + ' ×')).join(''), 'Nothing bought yet.') +
+    sec('Your shop', mine.map((i) => li(i.title, fmt(i.price) + ' bucks · ' + (i.inStock === false ? 'out of stock' : 'in stock' + (i.stock != null ? ' (' + i.stock + ')' : '')), i.stock != null ? i.stock + ' ×' : '')).join(''), 'No items in your shop.') +
+    sec('Companies you can trade', '', unlockedCount(u) + ' of ' + COMPANIES.length) +
+    '</div><button class="btn ghost block" style="margin-top:12px" data-act="close">Close</button>');
+}
 function goodsInner(u, t) {
   const g = goodsNow(u, t), ids = Object.keys(g).filter((id) => g[id] > 0 && COMPANIES.some((c) => c.id === id)), hold = Object.keys(u.holdings || {}).filter((id) => COMPANIES.some((c) => c.id === id));
   return '<div class="row sp"><h3>Your goods</h3><span class="chip blue">Every ' + Math.round(CFG.GOODS_MS / 60000) + ' min</span></div>' +
-    '<p class="small muted" style="margin:6px 0 10px">Every company you own shares of hands you goods every ' + Math.round(CFG.GOODS_MS / 60000) + ' minutes. More shares means more goods. Sell them for bucks, or give them to someone.</p>' +
+    '<p class="small muted" style="margin:6px 0 10px">Every company you own shares of hands you goods every ' + Math.round(CFG.GOODS_MS / 60000) + ' minutes. More shares means more goods. Sell or buy them in the goods market below, or give them to someone.</p>' +
     (hold.length ? '<p class="small" style="margin:0 0 10px">' + hold.map((id) => '<span class="chip">+' + goodsPerTick((u.holdings[id] || {}).shares) + ' ' + esc(goodsName(id)) + '</span>').join(' ') + '</p>' +
       '<p class="tiny muted" style="margin:0 0 10px">Next delivery in <b id="goodsnext">' + countdown((goodsTickOf(t) + 1) * CFG.GOODS_MS - t) + '</b></p>' : '<p class="small muted">Buy shares of a company below to start getting goods.</p>') +
     (ids.length ? '<div class="list">' + ids.map((id) => {
@@ -1969,20 +2090,11 @@ function dlgSend() {
     '<label class="field"><span>Note (optional)</span><input id="f_note" class="input" maxlength="60"></label>' + actions('Cancel', 'Next', 'doSend'));
 }
 function dlgBank(kind, acct) {
-  const list = others(), u = me(), accts = savingsAccounts(u);
-  if (!list.length) { dialog('<h2>No witness yet</h2><p class="muted">A second person has to witness this. Ask them to make their card first.</p><div class="actions"><button class="btn primary" data-act="close">OK</button></div>'); return; }
+  const u = me(), accts = savingsAccounts(u);
   dialog('<h2>' + (kind === 'deposit' ? 'Put money in savings' : 'Take money out of savings') + '</h2>' +
-    '<p class="muted small">' + (kind === 'deposit' ? 'You have ' + fmt(u.balance) + ' bucks to put in.' : 'Pick the account and the amount.') + ' The witness gets a message on their phone and enters their PIN to approve it.</p>' +
+    '<p class="muted small">' + (kind === 'deposit' ? 'You have ' + fmt(u.balance) + ' bucks to put in.' : 'Pick the account and the amount.') + '</p>' +
     (accts.length > 1 ? '<label class="field"><span>Savings account</span><select id="f_acct" class="input">' + accts.map((a) => '<option value="' + a.i + '"' + (a.i === (acct | 0) ? ' selected' : '') + '>' + esc(a.name) + ' · ' + fmt(a.amt) + '</option>').join('') + '</select></label>' : '') +
-    amtField() + '<label class="field"><span>Witness</span><select id="f_wit" class="input">' + list.map((o) => '<option value="' + esc(o.card) + '">' + esc(o.name) + '</option>').join('') + '</select></label>' +
-    actions('Cancel', 'Next', 'doBank', 'data-kind="' + kind + '"'));
-}
-function dlgWitness() {
-  const mine = Object.values(D.requests).filter((r) => r.witness === S.uid && r.status === 'pending').sort((a, b) => a.createdAt - b.createdAt);
-  dialog('<h2>PIN input</h2>' + (mine.length ? '<p class="muted small">Someone asks you to witness. Check that they are really with you, tap Approve, then enter your PIN on the keypad.</p>' +
-    mine.map((r) => '<div class="card flat" style="margin-top:12px"><b>' + esc(r.userName) + '</b> wants to ' + (r.kind === 'deposit' ? 'put <b>' + fmt(r.amount) + '</b> bucks in savings' : 'take <b>' + fmt(r.amount) + '</b> bucks out of savings') + esc(acctTxt(r)) +
-      '<div class="row" style="margin-top:12px"><button class="btn danger grow" data-act="doWitness" data-id="' + r.id + '" data-ok="0">No</button><button class="btn primary grow" data-act="doWitness" data-id="' + r.id + '" data-ok="1">Approve</button></div></div>').join('')
-    : '<p class="empty">Nobody is waiting for you.</p>') + '<div class="actions"><button class="btn ghost" data-act="close">Close</button></div>');
+    amtField() + actions('Cancel', 'Next', 'doBank', 'data-kind="' + kind + '"'));
 }
 function dlgLoan(kind) {
   const u = me();
@@ -2360,7 +2472,7 @@ function reqCard(r, uid) {
 }
 function viewConf(u) {
   const orders = Object.values(D.orders).filter((o) => o.seller === u.id || o.buyer === u.id).sort((a, b) => b.updatedAt - a.updatedAt);
-  const reqs = Object.values(D.requests).filter((r) => r.user === u.id || r.witness === u.id).sort((a, b) => b.updatedAt - a.updatedAt);
+  const reqs = [].filter((r) => r.user === u.id || r.witness === u.id).sort((a, b) => b.updatedAt - a.updatedAt);
   const role = (o) => (o.seller === u.id ? 'seller' : 'buyer');
   const needs = (o) => (o.seller === u.id && o.status === 'awaiting_seller') || (o.buyer === u.id && o.status === 'accepted');
   const open = (o) => o.status === 'awaiting_seller' || o.status === 'accepted';
@@ -2424,7 +2536,7 @@ function viewSettings(u) {
     '<div class="row wrapx" style="margin-top:12px"><button class="btn sm" data-act="editName">Change name</button><button class="btn sm" data-act="newCardDlg">New card number</button><button class="btn sm" data-act="changePin">Change PIN</button><button class="btn sm" data-act="changeCode">Change login code</button></div></div>' +
     '<div class="card"><h3>My shop</h3><p class="small muted" style="margin:6px 0 10px">' + esc(u.shop.name) + '</p><div class="row wrapx"><button class="btn sm" data-act="place">Shop name</button><button class="btn sm" data-act="sections">Sections</button></div></div>' +
     '<div class="card"><h3>The rules</h3><ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.7">' +
-    rule('Everyone starts with <b>' + fmt(CFG.START) + ' bucks</b>.') + rule('The bank lends <b>' + fmt(CFG.LOAN_MAX) + ' bucks</b> at most.') + rule('Savings grow <b>' + Math.round(CFG.RATE * 100) + '% per day</b> (up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks). A witness approves put-in and take-out.') +
+    rule('Everyone starts with <b>' + fmt(CFG.START) + ' bucks</b>.') + rule('The bank lends <b>' + fmt(CFG.LOAN_MAX) + ' bucks</b> at most.') + rule('Savings grow <b>' + Math.round(CFG.RATE * 100) + '% per day</b> .') +
     rule('<b>' + CFG.FREE_SLOTS + ' items</b> can be in your shop at once. An extra slot costs <b>' + fmt(CFG.SLOT_PRICE) + ' bucks</b>.') + rule('At most <b>' + CFG.DONATION_MAX + ' donations</b> in a shop.') + rule('Bucks are held until the seller confirms and you confirm you got it.') + rule('Share prices move <b>every second</b> by up to 5%. You start with <b>' + CFG.INVEST_FREE + ' companies</b> of ' + COMPANIES.length + '. Each extra company costs <b>' + fmt(CFG.COMPANY_PRICE) + ' bucks</b> once.') + '</ul></div>' +
     '<div class="card"><h3>Log out</h3><p class="small muted" style="margin:6px 0 10px">Your account stays saved on this device. Next time you only need your PIN.</p><div class="row wrapx"><button class="btn danger" data-act="logout">Log out</button><button class="btn sm ghost" data-act="logoutForget">Log out and forget me</button></div></div>' +
     '<div class="card"><h3>Delete my account</h3><p class="small muted" style="margin:6px 0 10px">Removes your card, shop and history for good. This cannot be undone.</p><button class="btn sm danger" data-act="deleteAcct">Delete my account</button></div>' +
@@ -2497,10 +2609,15 @@ const H = {
   },
   bank: (el) => dlgBank(el.dataset.kind, el.dataset.acct),
   newAcct: dlgNewAcct,
-  claimDaily: () => run(async () => { const r = await api.claimDaily(S.uid); toast('+' + fmt(r) + ' bucks. See you tomorrow!', 'good'); }, null),
-  claimDiv: () => run(async () => { const r = await api.claimDividend(S.uid); toast('Dividend: +' + fmt(r) + ' bucks', 'good'); }, null),
-  sellSet: () => askPin({ action: 'Sell a <b>mixed set</b> of goods', detail: 'One of each kind, with ' + Math.round(CFG.SET_BONUS * 100) + '% bonus.', okMsg: 'Set sold!', onDone: (pin) => api.sellSet(S.uid, pin) }),
-  doNewAcct: () => { const name = v('f_aname').trim(); askPin({ action: 'Open a new savings account' + (name ? ' <b>' + esc(name) + '</b>' : ''), detail: 'It costs <b>' + fmt(CFG.SAVINGS_ACCT_PRICE) + ' bucks</b>.', okMsg: 'New savings account opened', onDone: (pin) => api.buySavingsAccount(S.uid, pin, name) }); },
+  inventory: dlgInventory,
+  claimAch: (el) => run(async () => { const r = await api.claimAchievement(S.uid, el.dataset.id); toast('Goal reached! +' + fmt(r) + ' bucks', 'good'); }, null),
+  goodsCo: (el) => dlgGoodsMarket(el.dataset.id),
+  doGm: (el) => {
+    const id = el.dataset.id, q = parseInt(v('f_qty'), 10), buy = el.dataset.side === 'buy';
+    if (!(q >= 1)) return toast('Pick how many.', 'err');
+    const p = Market.price('g:' + id, Date.now());
+    askPin({ action: (buy ? 'Buy ' : 'Sell ') + '<b>' + q + ' ' + esc(goodsName(id)) + '</b>', detail: 'About ' + fmt(p) + ' bucks each · about ' + fmt(p * q) + ' bucks in total.', okMsg: buy ? 'Bought!' : 'Sold!', onDone: (pin) => buy ? api.buyGoods(S.uid, pin, id, q) : api.sellGoods(S.uid, pin, id, q) });
+  },
   sellGoods: (el) => dlgGoods('sell', el.dataset.id),
   giveGoods: (el) => dlgGoods('give', el.dataset.id),
   doSellGoods: (el) => {
@@ -2518,18 +2635,10 @@ const H = {
     askPin({ action: 'Give <b>' + q + ' ' + esc(goodsName(id)) + '</b> to <b>' + esc(to.name) + '</b>', okMsg: 'Given!', onDone: (pin) => api.giveGoods(S.uid, pin, card, id, q) });
   },
   doBank: (el) => {
-    const a = parseBucks(v('f_amt')), kind = el.dataset.kind, wit = Object.values(D.users).find((u) => u.card === v('f_wit'));
+    const a = parseBucks(v('f_amt')), kind = el.dataset.kind;
     if (a == null || a <= 0) return toast('Enter an amount.', 'err');
-    if (!wit) return toast('Pick a witness.', 'err');
     const ai = parseInt(v('f_acct') || '0', 10) || 0, an = savingsAccounts(me())[ai];
-    askPin({ action: (kind === 'deposit' ? 'Put <b>' + fmt(a) + ' bucks</b> in savings' : 'Take <b>' + fmt(a) + ' bucks</b> out of savings') + (ai > 0 && an ? ' (' + esc(an.name) + ')' : ''), detail: 'Witness: <b>' + esc(wit.name) + '</b> approves it with their own PIN.', okMsg: 'Sent! Your witness can approve it now.', onDone: (pin) => api.requestBank(S.uid, pin, kind, a, wit.card, ai) });
-  },
-  witness: dlgWitness,
-  doWitness: (el) => {
-    const id = el.dataset.id, ok = el.dataset.ok === '1', r = D.requests[id];
-    if (!r) return;
-    if (!ok) { run(() => api.answerBank(S.uid, '', id, false), 'Declined', true).then(() => dlgWitness()); return; }
-    askPin({ title: 'Approve as witness', lead: 'You are about to approve', action: '<b>' + esc(r.userName) + '</b> wants to ' + (r.kind === 'deposit' ? 'put <b>' + fmt(r.amount) + ' bucks</b> in savings' : 'take <b>' + fmt(r.amount) + ' bucks</b> out of savings'), detail: 'Only approve if they are really with you.', okMsg: 'Approved', keepOpen: true, after: dlgWitness, onDone: (pin) => api.answerBank(S.uid, pin, id, true) });
+    askPin({ action: (kind === 'deposit' ? 'Put <b>' + fmt(a) + ' bucks</b> in savings' : 'Take <b>' + fmt(a) + ' bucks</b> out of savings') + (ai > 0 && an ? ' (' + esc(an.name) + ')' : ''), okMsg: kind === 'deposit' ? 'Saved!' : 'Taken out', onDone: (pin) => api.moveSavings(S.uid, pin, kind, a, ai) });
   },
   cancelBank: (el) => run(() => api.cancelBank(S.uid, el.dataset.id), 'Request cancelled', true),
   borrow: () => dlgLoan('borrow'), repay: () => dlgLoan('repay'),
@@ -2681,7 +2790,7 @@ const H = {
     const u = me();
     const mine = (col) => Object.values(D[col]).filter((x) => x.owner === S.uid).map((x) => x.id);
     const open = Object.values(D.orders).some((o) => (o.buyer === S.uid || o.seller === S.uid) && (o.status === 'awaiting_seller' || o.status === 'accepted'));
-    const pend = Object.values(D.requests).some((r) => r.status === 'pending' && (r.user === S.uid || r.witness === S.uid));
+    const pend = false;
     const lose = [];
     if (u.balance > 0) lose.push('<b>' + fmt(u.balance) + '</b> bucks in your balance');
     if (savingsTotal(u) > 0) lose.push('<b>' + fmt(savingsTotal(u)) + '</b> bucks in savings');
@@ -2694,7 +2803,7 @@ const H = {
         '<div class="actions"><button class="btn ghost" data-act="close">Back</button><button class="btn danger" data-act="doDeleteAcct">Next: enter PIN</button></div>'));
     S.delRefs = { items: mine('items'), combos: mine('combos'), ledger: D.ledger.filter((l) => l.user === S.uid).map((l) => l.id),
       orders: Object.values(D.orders).filter((o) => o.buyer === S.uid || o.seller === S.uid).map((o) => o.id),
-      requests: Object.values(D.requests).filter((r) => r.user === S.uid || r.witness === S.uid).map((r) => r.id) };
+      requests: [] };
   },
   doDeleteAcct: () => askPin({ title: 'Delete my account', action: '<b>Delete my account</b> for good', detail: 'Enter your PIN to confirm.', okMsg: 'Your account is deleted', onDone: async (pin) => {
     await api.deleteAccount(S.uid, pin, S.delRefs || {});
@@ -2744,6 +2853,8 @@ document.addEventListener('input', (e) => {
     S.wq = t.value; const l = $('#whlist'); if (l) l.innerHTML = warehouseHtml(S.uid);
   } else if (t.id === 'hq') {
     S.hq = t.value; const l = $('#histbody'); if (l) l.innerHTML = histBodyHtml();
+  } else if (t.id === 'gmq') {
+    S.gq = t.value; const l = $('#gmlist'); if (l && me()) l.innerHTML = gmRows(me());
   } else if (t.id === 'unq') {
     const q = t.value.trim().toLowerCase(); document.querySelectorAll('#unlist .li').forEach((r) => { r.hidden = q && r.dataset.name.indexOf(q) < 0; });
   } else if (t.id === 'f_qty') {
