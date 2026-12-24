@@ -362,8 +362,19 @@ input[type=range]{width:100%;accent-color:var(--green)}
     SLOT_PRICE: 5000,        // an extra slot costs 50 bucks
     DONATION_MAX: 5,         // donations in a shop
     RATE: 0.02,              // savings interest per day (compound)
+    SAVINGS_ACCT_PRICE: 5000, // an extra savings account costs 50 bucks
+    SAVINGS_ACCT_MAX: 5,     // 1 free + 4 bought
+    GOODS_MS: 20 * 60 * 1000, // every company hands out goods every 20 minutes
+    GOODS_RATE: 0.01,        // one item is worth 1% of a share price
+    DAILY_BASE: 100, DAILY_STEP: 25, DAILY_MAXSTREAK: 7, // daily bonus: 1 buck, +0.25 per streak day
+    DIV_RATE: 0.01,          // daily dividend: 1% of your shares' value
+    SET_BONUS: 0.25, SET_MIN: 3, // a mixed set of 3+ kinds of goods pays 25% extra
+    SELL_BONUS: 0.05, SELL_BONUS_MAX: 200, // the bank adds 5% on every sale you finish
     SAVINGS_CAP: 50000,      // max 500 bucks in savings (keeps the economy sane)
-    PRICE_STEP: 0.08,        // shares move at most 8% per hour
+    PRICE_STEP: 0.05,        // every second a share moves by -5% up to +5%
+    REVERT: 0.003,           // a gentle pull back to the starting price, so prices stay in a playable range
+    INVEST_FREE: 10,         // you start with the first 10 companies
+    COMPANY_PRICE: 5000,     // unlocking one more company (of 50) costs 50 bucks
     MIN_PRICE: 100,          // a share is never worth less than 1 buck
     EPOCH: Date.UTC(2026, 11, 1)
   };
@@ -378,7 +389,47 @@ input[type=range]{width:100%;accent-color:var(--green)}
     { id: 'wonderwear', name: 'Wonderwear', sector: 'Clothes', start: 4100 },
     { id: 'bluebank', name: 'BlueBank', sector: 'Finance', start: 9500 },
     { id: 'moonbeam', name: 'Moonbeam Media', sector: 'Streaming', start: 6300 },
-    { id: 'homehaven', name: 'HomeHaven', sector: 'Furniture', start: 2900 }
+    { id: 'homehaven', name: 'HomeHaven', sector: 'Furniture', start: 2900 },
+    { id: 'pannenkoekpaleis', name: 'Pannenkoek Paleis', sector: 'Restaurants', start: 2700 },
+    { id: 'fietsfix', name: 'FietsFix', sector: 'Bikes', start: 3600 },
+    { id: 'windwerk', name: 'WindWerk', sector: 'Wind power', start: 6100 },
+    { id: 'kaaskoning', name: 'KaasKoning', sector: 'Cheese', start: 2200 },
+    { id: 'tulpentijd', name: 'TulpenTijd', sector: 'Flowers', start: 1700 },
+    { id: 'robotrick', name: 'RobotRick', sector: 'Robots', start: 9100 },
+    { id: 'zeezicht', name: 'ZeeZicht', sector: 'Travel', start: 4800 },
+    { id: 'boekenbaai', name: 'BoekenBaai', sector: 'Books', start: 2000 },
+    { id: 'speelgoedstad', name: 'SpeelgoedStad', sector: 'Toys', start: 3300 },
+    { id: 'melkmeester', name: 'MelkMeester', sector: 'Dairy', start: 1500 },
+    { id: 'sterrenkijker', name: 'Sterrenkijker', sector: 'Telescopes', start: 7700 },
+    { id: 'dakdokter', name: 'DakDokter', sector: 'Roofing', start: 2500 },
+    { id: 'tuinreus', name: 'TuinReus', sector: 'Garden tools', start: 2800 },
+    { id: 'snelstroom', name: 'SnelStroom', sector: 'Internet', start: 5200 },
+    { id: 'wolkenwasserij', name: 'Wolken Wasserij', sector: 'Laundry', start: 1900 },
+    { id: 'popcornpark', name: 'Popcorn Park', sector: 'Cinema', start: 3900 },
+    { id: 'muziekmolen', name: 'Muziekmolen', sector: 'Music', start: 4400 },
+    { id: 'bergbakker', name: 'BergBakker', sector: 'Bakery', start: 2300 },
+    { id: 'ijsbaby', name: 'IJsBaby', sector: 'Ice cream', start: 1600 },
+    { id: 'vliegvis', name: 'VliegVis', sector: 'Fishing', start: 2600 },
+    { id: 'schoenenschuur', name: 'Schoenenschuur', sector: 'Shoes', start: 3100 },
+    { id: 'luchtballon', name: 'LuchtBallon', sector: 'Ballooning', start: 5400 },
+    { id: 'kasteelkluis', name: 'KasteelKluis', sector: 'Security', start: 6800 },
+    { id: 'appelaar', name: 'Appelaar', sector: 'Fruit', start: 1800 },
+    { id: 'zonnebril', name: 'Zonnebril & Co', sector: 'Fashion', start: 3400 },
+    { id: 'hoogspanning', name: 'HoogSpanning', sector: 'Batteries', start: 8200 },
+    { id: 'pixelpoot', name: 'PixelPoot', sector: 'Pet apps', start: 4600 },
+    { id: 'houtwerk', name: 'HoutWerk', sector: 'Carpentry', start: 2400 },
+    { id: 'rondvaart', name: 'RondVaart', sector: 'Boats', start: 5900 },
+    { id: 'kruidenkast', name: 'KruidenKast', sector: 'Spices', start: 1700 },
+    { id: 'drukdirect', name: 'DrukDirect', sector: 'Printing', start: 2100 },
+    { id: 'turbotrein', name: 'TurboTrein', sector: 'Trains', start: 7400 },
+    { id: 'cadeaukaart', name: 'CadeauKaart', sector: 'Gifts', start: 2000 },
+    { id: 'sapjesbar', name: 'SapjesBar', sector: 'Juice', start: 1400 },
+    { id: 'wereldwifi', name: 'WereldWifi', sector: 'Telecom', start: 6400 },
+    { id: 'slimslot', name: 'SlimSlot', sector: 'Smart locks', start: 5000 },
+    { id: 'lekkerlunch', name: 'LekkerLunch', sector: 'Lunch boxes', start: 1900 },
+    { id: 'astrofarm', name: 'AstroFarm', sector: 'Space farming', start: 9800 },
+    { id: 'goudvis', name: 'GoudVis Goud', sector: 'Jewellery', start: 8800 },
+    { id: 'kampvuur', name: 'KampVuur', sector: 'Camping', start: 2700 }
   ];
 
   /* ---------- small helpers ---------- */
@@ -448,50 +499,122 @@ input[type=range]{width:100%;accent-color:var(--green)}
   function H(salt, kind, val) { return sha256(salt + ':' + kind + ':' + val); }
 
   /* ---------- the share market: same numbers for everybody, no server needed ----------
-   * Every hour each company's price moves by a random step (max ±8%). The "random" numbers
-   * come from a seeded generator, so every phone computes exactly the same prices.
+   * Every second each company's price changes by a random step from -5% to +5%. The "random" numbers
+   * come from a seeded hash, so every phone computes exactly the same prices. Each day starts from a
+   * fresh price near the company's starting price, and a gentle pull keeps prices from running away.
+   * Only + - * / are used (no Math.log), so every browser gets identical numbers.
    */
   const Market = (function () {
+    const DAY_SEC = 86400;
     const cache = {};
-    function mulberry32(a) {
-      return function () {
-        a |= 0; a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-    function seedOf(id, hour) {
+    function idSeed(id) {
       let x = 2166136261;
       for (let i = 0; i < id.length; i++) x = Math.imul(x ^ id.charCodeAt(i), 16777619);
-      return (x ^ Math.imul(hour + 1, 2654435761)) >>> 0;
+      return x >>> 0;
     }
-    function hourOf(t) { return Math.max(0, Math.floor((t - CFG.EPOCH) / 3600000)); }
-    function series(id, upto) {
+    function rnd(seed, n) {
+      let x = (seed ^ Math.imul(n + 1, 0x9E3779B1)) >>> 0;
+      x = Math.imul(x ^ (x >>> 16), 0x85EBCA6B);
+      x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35);
+      x ^= x >>> 16;
+      return (x >>> 0) / 4294967296;
+    }
+    function secOf(t) { return Math.max(0, Math.floor((t - CFG.EPOCH) / 1000)); }
+    function company(id) {
       const c = COMPANIES.find(function (x) { return x.id === id; });
       if (!c) throw E('Unknown company.');
-      const arr = cache[id] || (cache[id] = [c.start]);
-      while (arr.length <= upto) {
-        const h = arr.length;
-        const r = (mulberry32(seedOf(id, h))() * 2 - 1) * CFG.PRICE_STEP;
-        arr.push(Math.max(CFG.MIN_PRICE, Math.round(arr[h - 1] * (1 + r))));
+      return c;
+    }
+    function dayData(c, day, upto) {
+      const e = cache[c.id] || (cache[c.id] = {});
+      Object.keys(e).forEach(function (k) { if (+k < day - 1) delete e[k]; });
+      let a = e[day];
+      if (!a) a = e[day] = { v: new Float32Array(DAY_SEC), n: 0 };
+      if (a.n <= upto) {
+        const seed = idSeed(c.id), cap = c.start * 8;
+        for (let i = a.n; i <= upto; i++) {
+          if (i === 0) { a.v[0] = Math.max(CFG.MIN_PRICE, c.start * (0.8 + 0.4 * rnd(seed ^ 0x5BD1E995, day))); continue; }
+          const prev = a.v[i - 1];
+          let r = (rnd(seed, day * DAY_SEC + i) * 2 - 1) * CFG.PRICE_STEP + CFG.REVERT * (c.start - prev) / c.start;
+          if (r > CFG.PRICE_STEP) r = CFG.PRICE_STEP; else if (r < -CFG.PRICE_STEP) r = -CFG.PRICE_STEP;
+          a.v[i] = Math.min(cap, Math.max(CFG.MIN_PRICE, prev * (1 + r)));
+        }
+        a.n = upto + 1;
       }
-      return arr;
+      return a.v;
+    }
+    /* decisions made by shareholders move a price for a while (fades out in a straight line) */
+    const EFFECT_MS = 1200000;
+    let effects = {};
+    function setEffects(list) {
+      const m = {};
+      (list || []).forEach(function (e) { (m[e.c] || (m[e.c] = [])).push(e); });
+      effects = m;
+    }
+    function factor(id, t) {
+      const arr = effects[id]; if (!arr) return 1;
+      let f = 1;
+      for (let k = 0; k < arr.length; k++) { const age = t - arr[k].t; if (age >= 0 && age < EFFECT_MS) f += arr[k].i * (1 - age / EFFECT_MS); }
+      return f < 0.5 ? 0.5 : f > 1.6 ? 1.6 : f;
+    }
+    function price(id, t) {
+      const c = company(id), sec = secOf(t), day = Math.floor(sec / DAY_SEC);
+      const base = dayData(c, day, sec - day * DAY_SEC)[sec - day * DAY_SEC];
+      return Math.round(Math.max(CFG.MIN_PRICE, base * factor(id, t)));
     }
     return {
-      hourOf: hourOf,
-      price: function (id, t) { const h = hourOf(t); return series(id, h)[h]; },
-      history: function (id, t, n) {
-        const h = hourOf(t); const s = series(id, h);
-        return s.slice(Math.max(0, h - (n || 48) + 1), h + 1);
+      secOf: secOf,
+      setEffects: setEffects,
+      EFFECT_MS: EFFECT_MS,
+      price: price,
+      /* n prices, one every `step` seconds (default 5), the last one is the price at t */
+      history: function (id, t, n, step) {
+        const out = [], st = (step || 5) * 1000;
+        for (let k = (n || 24) - 1; k >= 0; k--) out.push(price(id, t - k * st));
+        return out;
       },
-      nextChange: function (t) { return CFG.EPOCH + (hourOf(t) + 1) * 3600000; }
+      nextChange: function (t) { return CFG.EPOCH + (secOf(t) + 1) * 1000; }
     };
   })();
+
+  /* ---------- decisions: be the boss of a company you own shares of ---------- */
+  /* r = hidden rating from -2 (bad) to +2 (good). The app never shows it. */
+  const DECISIONS = [
+    { q: '{co} has too much stock that does not sell. What do you do?', opts: [{ t: 'Give a big discount to sell it quickly', r: 1 }, { t: 'Throw it all away', r: -2 }, { t: 'Keep it and hope for better days', r: 0 }] },
+    { q: 'A big customer is angry about a late delivery from {co}.', opts: [{ t: 'Say sorry and give the money back', r: 2 }, { t: 'Say it was their own fault', r: -2 }, { t: 'Ignore the message', r: -1 }] },
+    { q: '{co} wants to open a second shop. What is the plan?', opts: [{ t: 'Start small with a pop-up shop first', r: 2 }, { t: 'Open a huge shop right away', r: -1 }, { t: 'Never grow, stay as small as now', r: 0 }] },
+    { q: 'The workers of {co} ask for a small raise.', opts: [{ t: 'Talk and agree on a fair raise', r: 2 }, { t: 'Say no and send them back to work', r: -2 }, { t: 'Say yes to everything they ask', r: 0 }] },
+    { q: 'A rival copies the best product of {co}.', opts: [{ t: 'Make your own product even better', r: 2 }, { t: 'Complain about them to everybody', r: -1 }, { t: 'Copy their product back', r: 0 }] },
+    { q: '{co} has bucks to spend on advertising.', opts: [{ t: 'Make a funny video people want to share', r: 2 }, { t: 'Cover the whole town in posters', r: 0 }, { t: 'No advertising at all', r: -1 }] },
+    { q: 'An important machine of {co} breaks down.', opts: [{ t: 'Repair it today', r: 2 }, { t: 'Wait until next month', r: -2 }, { t: 'Buy a cheap used machine', r: 0 }] },
+    { q: 'Somebody offers a very low price to buy all of {co}.', opts: [{ t: 'Say no, the company is worth more', r: 2 }, { t: 'Accept it right away', r: -2 }, { t: 'Ask for a much higher price', r: 1 }] },
+    { q: 'Materials get more expensive for {co}.', opts: [{ t: 'Raise prices a little and explain why', r: 1 }, { t: 'Double all prices', r: -2 }, { t: 'Use cheaper, worse materials', r: -1 }] },
+    { q: 'A customer sends {co} a clever idea for a new product.', opts: [{ t: 'Thank them and try the idea', r: 2 }, { t: 'Do nothing with it', r: -1 }, { t: 'Use it without telling them', r: -2 }] },
+    { q: 'Bad weather delays every delivery of {co} for a week.', opts: [{ t: 'Warn customers and offer a small gift', r: 2 }, { t: 'Pretend nothing is wrong', r: -2 }, { t: 'Close the company for a week', r: -1 }] },
+    { q: '{co} made a nice profit this month.', opts: [{ t: 'Save half and improve the company with the rest', r: 2 }, { t: 'Throw a giant party for everyone', r: -1 }, { t: 'Hide it all under a mattress', r: 0 }] }
+  ];
+  const DEC = { COOLDOWN: 300000, STEP: 0.08, KEEP_MS: 3600000 };
+  function hash32(str) {
+    let x = 2166136261;
+    for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619);
+    return x >>> 0;
+  }
+  function decisionIndex(u, id) { return (hash32(id) + (u.decCount || 0)) % DECISIONS.length; }
+  /* what the screen may show: the question and the answers, never the ratings */
+  function questionFor(u, id) {
+    const c = COMPANIES.find(function (x) { return x.id === id; }), i = decisionIndex(u, id), d = DECISIONS[i];
+    return { i: i, text: d.q.replace(/\{co\}/g, c ? c.name : 'the company'), answers: d.opts.map(function (o) { return o.t; }) };
+  }
+  function decisionPower(shares) { return Math.min(1, 0.5 + (shares || 0) / 20); }
 
   /* ---------- shop maths ---------- */
   function finalPrice(it) { return Math.round((it.price || 0) * (100 - (it.discount || 0)) / 100); }
   function slotLimit(u) { return CFG.FREE_SLOTS + (u.slotsBought || 0); }
+  function isUnlocked(u, id) {
+    const i = COMPANIES.findIndex(function (c) { return c.id === id; });
+    return i >= 0 && (i < CFG.INVEST_FREE || (u.unlocked || []).indexOf(id) >= 0);
+  }
+  function unlockedCount(u) { return COMPANIES.filter(function (c) { return isUnlocked(u, c.id); }).length; }
   function comboInfo(c, items) {
     let sum = 0, ok = true, reason = '';
     (c.itemIds || []).forEach(function (id) {
@@ -548,6 +671,29 @@ input[type=range]{width:100%;accent-color:var(--green)}
   /* =====================================================================================
    * create(db) → every action the app can do. Each one runs as one all-or-nothing transaction.
    * ===================================================================================== */
+  const GOODS = {buckburger:'Burger',tokotech:'Gadget',greengrow:'Plant',snelpost:'Parcel',sunnyenergy:'Solar panel',pixelplay:'Game',wonderwear:'T-shirt',bluebank:'Gold coin',moonbeam:'Movie ticket',homehaven:'Chair',pannenkoekpaleis:'Pancake',fietsfix:'Bike bell',windwerk:'Windmill model',kaaskoning:'Cheese',tulpentijd:'Tulip',robotrick:'Robot toy',zeezicht:'Seashell',boekenbaai:'Book',speelgoedstad:'Teddy bear',melkmeester:'Milk bottle',sterrenkijker:'Telescope lens',dakdokter:'Roof tile',tuinreus:'Garden gnome',snelstroom:'Battery',wolkenwasserij:'Soap bubble',popcornpark:'Popcorn bucket',muziekmolen:'Music box',bergbakker:'Bread roll',ijsbaby:'Ice cream',vliegvis:'Flying fish toy',schoenenschuur:'Sneaker',luchtballon:'Balloon',kasteelkluis:'Gold key',appelaar:'Apple',zonnebril:'Sunglasses',hoogspanning:'Lightbulb',pixelpoot:'Pixel pet',houtwerk:'Wooden spoon',rondvaart:'Boat ticket',kruidenkast:'Spice jar',drukdirect:'Poster',turbotrein:'Train ticket',cadeaukaart:'Gift card',sapjesbar:'Juice',wereldwifi:'Wifi router',slimslot:'Padlock',lekkerlunch:'Sandwich',astrofarm:'Moon carrot',goudvis:'Goldfish',kampvuur:'Marshmallow'};
+  function goodsName(id) { return GOODS[id] || 'Goody'; }
+  function goodsPerTick(shares) { return shares > 0 ? Math.min(10, 1 + Math.floor(shares / 5)) : 0; }
+  function goodsTickOf(t) { return Math.floor(t / CFG.GOODS_MS); }
+  function goodsWorth(id, t) { return Math.max(1, Math.round(Market.price(id, t) * CFG.GOODS_RATE)); }
+  /* what the goods would be right now (pure; the stored value is updated when you act) */
+  function goodsNow(u, t) {
+    const g = Object.assign({}, u.goods || {});
+    const cur = goodsTickOf(t), last = u.goodsTick == null ? cur : u.goodsTick;
+    const ticks = Math.max(0, Math.min(144, cur - last));
+    if (ticks > 0) Object.keys(u.holdings || {}).forEach(function (id) { g[id] = (g[id] || 0) + ticks * goodsPerTick(u.holdings[id].shares); });
+    return g;
+  }
+  function sharesValue(u, t) { return Object.keys(u.holdings || {}).reduce(function (n, id) { return n + Market.price(id, t) * u.holdings[id].shares; }, 0); }
+  function dividendNow(u, t) { return Math.floor(sharesValue(u, t) * CFG.DIV_RATE); }
+  function dailyReward(streak) { return CFG.DAILY_BASE + CFG.DAILY_STEP * (Math.min(streak, CFG.DAILY_MAXSTREAK) - 1); }
+  function savingsAccounts(u) {
+    const out = [{ i: 0, name: 'Main savings', amt: u.savings || 0 }];
+    (u.accts || []).forEach(function (a, k) { out.push({ i: k + 1, name: a.name, amt: a.amt || 0 }); });
+    return out;
+  }
+  function savingsTotal(u) { return savingsAccounts(u).reduce(function (n, a) { return n + a.amt; }, 0); }
+
   function create(db, opts) {
     opts = opts || {};
     const now = opts.now || Date.now;
@@ -569,9 +715,14 @@ input[type=range]{width:100%;accent-color:var(--green)}
     function withInterest(u, t) {
       const today = dayOf(t);
       const days = today - (u.savingsDay == null ? today : u.savingsDay);
-      let s = u.savings || 0;
-      if (days > 0 && s > 0) s = Math.min(CFG.SAVINGS_CAP, Math.round(s * Math.pow(1 + CFG.RATE, days)));
-      return Object.assign({}, u, { savings: s, savingsDay: today });
+      const grow = function (x) { return (days > 0 && x > 0) ? Math.min(CFG.SAVINGS_CAP, Math.round(x * Math.pow(1 + CFG.RATE, days))) : x; };
+      const out = Object.assign({}, u, { savings: grow(u.savings || 0), savingsDay: today });
+      if (u.accts && u.accts.length) out.accts = u.accts.map(function (a) { return { name: a.name, amt: grow(a.amt || 0) }; });
+      return out;
+    }
+    function accrue(u, t) {
+      const g = goodsNow(u, t);
+      u.goods = g; u.goodsTick = goodsTickOf(t);
     }
     async function need(t, col, id, msg) {
       const d = await t.get(col, id);
@@ -593,7 +744,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
         const id = newId(), salt = newId() + newId(), ts = now();
         t.set('users', id, {
           id: id, name: name, card: card, salt: salt, codeHash: H(salt, 'code', code), pinHash: H(salt, 'pin', p.pin),
-          balance: CFG.START, savings: 0, savingsDay: dayOf(ts), debt: 0, slotsBought: 0, listedCount: 0, donationCount: 0,
+          balance: CFG.START, savings: 0, accts: [], goods: {}, goodsTick: goodsTickOf(ts), savingsDay: dayOf(ts), debt: 0, slotsBought: 0, listedCount: 0, donationCount: 0,
           holdings: {}, sections: [], shop: { name: name + "'s shop", lat: null, lng: null }, createdAt: ts
         });
         t.set('cards', card, { id: card, uid: id });
@@ -611,10 +762,11 @@ input[type=range]{width:100%;accent-color:var(--green)}
       return db.tx(async function (t) {
         const u = await need(t, 'users', me, 'Account not found.');
         const n = withInterest(u, now());
-        if (n.savings !== u.savings || n.savingsDay !== u.savingsDay) {
+        if (u.goodsTick == null) { n.goodsTick = goodsTickOf(now()); n.goods = n.goods || {}; n.accts = n.accts || []; }
+        if (n.savings !== u.savings || n.savingsDay !== u.savingsDay || u.goodsTick == null || JSON.stringify(n.accts || []) !== JSON.stringify(u.accts || [])) {
           t.set('users', me, n);
-          if (n.savings > u.savings) {
-            ledger(t, me, n.savings - u.savings, 'Savings interest (' + Math.round(CFG.RATE * 100) + '% per day)', 'interest', { where: 'savings' });
+          if (savingsTotal(n) > savingsTotal(u)) {
+            ledger(t, me, savingsTotal(n) - savingsTotal(u), 'Savings interest (' + Math.round(CFG.RATE * 100) + '% per day)', 'interest', { where: 'savings' });
           }
         }
         return n;
@@ -918,10 +1070,12 @@ input[type=range]{width:100%;accent-color:var(--green)}
         if (o.status !== 'accepted') throw E('This order is not waiting for your confirmation.');
         if (received) {
           const s = await need(t, 'users', o.seller, 'The seller was not found.');
-          s.balance += o.total;
+          const sb = Math.min(CFG.SELL_BONUS_MAX, Math.floor(o.total * CFG.SELL_BONUS));
+          s.balance += o.total + sb;
           stamp(o, 'completed');
           t.set('orders', orderId, o); t.set('users', s.id, s);
           ledger(t, s.id, o.total, 'Sold ' + o.title + ' to ' + o.buyerName, 'sale', { ref: o.id });
+          if (sb > 0) ledger(t, s.id, sb, 'Bank bonus on your sale (' + Math.round(CFG.SELL_BONUS * 100) + '%)', 'bonus');
         } else {
           const b = await need(t, 'users', me, 'Account not found.');
           await refundTx(t, o, b, [], false, 'refunded', 'not_received');
@@ -930,14 +1084,20 @@ input[type=range]{width:100%;accent-color:var(--green)}
     }
 
     /* ----- savings (needs a witness), loan ----- */
-    function validateBank(u, kind, amount) {
+    function acctAmt(u, a) { return a === 0 ? (u.savings || 0) : ((u.accts || [])[a - 1] || {}).amt; }
+    function acctName(u, a) { return a === 0 ? 'Main savings' : ((u.accts || [])[a - 1] || {}).name; }
+    function validateBank(u, kind, amount, a) {
+      a = a | 0;
+      const have = acctAmt(u, a);
+      if (have == null) throw E('That savings account does not exist.');
       if (!Number.isInteger(amount) || amount <= 0) throw E('Enter an amount.');
       if (kind === 'deposit') {
         if (u.balance < amount) throw E("You don't have enough bucks.");
-        if (u.savings + amount > CFG.SAVINGS_CAP) throw E('Savings can hold at most ' + fmt(CFG.SAVINGS_CAP) + ' bucks. You can add ' + fmt(Math.max(0, CFG.SAVINGS_CAP - u.savings)) + ' more.');
-      } else if (u.savings < amount) throw E('You only have ' + fmt(u.savings) + ' bucks in savings.');
+        if (have + amount > CFG.SAVINGS_CAP) throw E('This account can hold at most ' + fmt(CFG.SAVINGS_CAP) + ' bucks. You can add ' + fmt(Math.max(0, CFG.SAVINGS_CAP - have)) + ' more.');
+      } else if (have < amount) throw E('You only have ' + fmt(have) + ' bucks in this account.');
     }
-    async function requestBank(me, pin, kind, amount, witnessCard) {
+    async function requestBank(me, pin, kind, amount, witnessCard, acct) {
+      acct = acct | 0;
       if (kind !== 'deposit' && kind !== 'withdraw') throw E('Pick deposit or withdraw.');
       return db.tx(async function (t) {
         const raw = await need(t, 'users', me, 'Account not found.');
@@ -946,11 +1106,12 @@ input[type=range]{width:100%;accent-color:var(--green)}
         const w = c && await t.get('users', c.uid);
         if (!w) throw E("The witness's card number does not exist.");
         if (w.id === me) throw E('You need another person as witness.');
-        validateBank(withInterest(raw, now()), kind, amount);
+        const wi = withInterest(raw, now());
+        validateBank(wi, kind, amount, acct);
         const id = newId(), ts = now();
         t.set('requests', id, {
           id: id, user: me, userName: raw.name, witness: w.id, witnessName: w.name,
-          kind: kind, amount: amount, status: 'pending', createdAt: ts, updatedAt: ts
+          kind: kind, amount: amount, acct: acct, acctName: acctName(wi, acct), status: 'pending', createdAt: ts, updatedAt: ts
         });
         return id;
       });
@@ -966,13 +1127,16 @@ input[type=range]{width:100%;accent-color:var(--green)}
         r.updatedAt = now();
         if (!approve) { r.status = 'rejected'; t.set('requests', r.id, r); return; }
         const u = withInterest(raw, now());
-        validateBank(u, r.kind, r.amount);
-        if (r.kind === 'deposit') { u.balance -= r.amount; u.savings += r.amount; }
-        else { u.balance += r.amount; u.savings -= r.amount; }
+        const ai = r.acct | 0;
+        validateBank(u, r.kind, r.amount, ai);
+        const sg = r.kind === 'deposit' ? 1 : -1;
+        u.balance -= sg * r.amount;
+        if (ai === 0) u.savings += sg * r.amount;
+        else { u.accts = u.accts.map(function (x, k) { return k === ai - 1 ? { name: x.name, amt: x.amt + sg * r.amount } : x; }); }
         r.status = 'approved';
         t.set('users', u.id, u); t.set('requests', r.id, r);
         ledger(t, u.id, r.kind === 'deposit' ? -r.amount : r.amount,
-          (r.kind === 'deposit' ? 'Put in savings' : 'Took out of savings') + ' · witness ' + w.name, 'savings', { ref: r.id });
+          (r.kind === 'deposit' ? 'Put in ' : 'Took out of ') + (ai === 0 ? 'savings' : acctName(u, ai)) + ' · witness ' + w.name, 'savings', { ref: r.id });
       });
     }
     async function cancelBank(me, reqId) {
@@ -1016,9 +1180,11 @@ input[type=range]{width:100%;accent-color:var(--green)}
       return db.tx(async function (t) {
         const u = await need(t, 'users', me, 'Account not found.');
         checkPin(u, pin);
+        accrue(u, now());
         const price = Market.price(companyId, now()), value = price * qty;
         const h = (u.holdings || {})[companyId] || { shares: 0, spent: 0 };
         if (side === 'buy') {
+          if (!isUnlocked(u, companyId)) throw E('Unlock ' + c.name + ' first (' + fmt(CFG.COMPANY_PRICE) + ' bucks) on the home screen.');
           if (u.balance < value) throw E("You don't have enough bucks.");
           u.balance -= value; h.shares += qty; h.spent += value;
         } else {
@@ -1031,6 +1197,112 @@ input[type=range]{width:100%;accent-color:var(--green)}
         ledger(t, me, side === 'buy' ? -value : value,
           (side === 'buy' ? 'Bought ' : 'Sold ') + qty + ' ' + c.name + ' share' + (qty > 1 ? 's' : '') + ' at ' + fmt(price), 'invest');
         return price;
+      });
+    }
+
+    async function buySavingsAccount(me, pin, name) {
+      name = String(name || '').trim().slice(0, 20);
+      return db.tx(async function (t) {
+        const raw = await need(t, 'users', me, 'Account not found.');
+        checkPin(raw, pin);
+        const u = withInterest(raw, now());
+        const have = 1 + (u.accts || []).length;
+        if (have >= CFG.SAVINGS_ACCT_MAX) throw E('You already have ' + CFG.SAVINGS_ACCT_MAX + ' savings accounts. That is the most.');
+        if (u.balance < CFG.SAVINGS_ACCT_PRICE) throw E("You don't have enough bucks (" + fmt(CFG.SAVINGS_ACCT_PRICE) + ' needed).');
+        u.balance -= CFG.SAVINGS_ACCT_PRICE;
+        u.accts = (u.accts || []).concat([{ name: name || 'Savings ' + (have + 1), amt: 0 }]);
+        t.set('users', me, u);
+        ledger(t, me, -CFG.SAVINGS_ACCT_PRICE, 'Opened a new savings account', 'slot');
+        return have + 1;
+      });
+    }
+    async function unlockWithPin(uid, pin) {
+      const u = await db.get('users', uid);
+      if (!u) throw E('That account does not exist anymore.');
+      checkPin(u, pin);
+      return { id: u.id, name: u.name, card: u.card };
+    }
+    async function sellGoods(me, pin, companyId, qty) {
+      qty = Math.floor(qty);
+      if (!(qty >= 1)) throw E('Pick how many.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        accrue(u, now());
+        const have = u.goods[companyId] || 0;
+        if (have < qty) throw E('You only have ' + have + '.');
+        const w = goodsWorth(companyId, now()), total = w * qty;
+        u.goods = Object.assign({}, u.goods);
+        if (have === qty) delete u.goods[companyId]; else u.goods[companyId] = have - qty;
+        u.balance += total;
+        t.set('users', me, u);
+        ledger(t, me, total, 'Sold ' + qty + ' ' + goodsName(companyId) + (qty > 1 ? 's' : '') + ' at ' + fmt(w) + ' each', 'goods');
+        return total;
+      });
+    }
+    async function giveGoods(me, pin, card, companyId, qty) {
+      qty = Math.floor(qty);
+      if (!(qty >= 1)) throw E('Pick how many.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        const c = await t.get('cards', normCard(card));
+        const r = c && await t.get('users', c.uid);
+        if (!r) throw E('That card number does not exist.');
+        if (r.id === me) throw E('Pick another person.');
+        accrue(u, now());
+        const have = u.goods[companyId] || 0;
+        if (have < qty) throw E('You only have ' + have + '.');
+        u.goods = Object.assign({}, u.goods);
+        if (have === qty) delete u.goods[companyId]; else u.goods[companyId] = have - qty;
+        t.set('users', me, u);
+        r.goods = Object.assign({}, r.goods); r.goods[companyId] = (r.goods[companyId] || 0) + qty;
+        if (r.goodsTick == null) r.goodsTick = goodsTickOf(now());
+        t.set('users', r.id, r);
+        const nm = qty + ' ' + goodsName(companyId) + (qty > 1 ? 's' : '');
+        ledger(t, me, 0, 'Gave ' + nm + ' to ' + r.name, 'goods');
+        ledger(t, r.id, 0, 'Got ' + nm + ' from ' + u.name, 'goods');
+      });
+    }
+
+    async function claimDaily(me) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        const today = dayOf(now());
+        if (u.dailyDay === today) throw E('You already got your daily bonus. Come back tomorrow.');
+        u.streak = (u.dailyDay === today - 1) ? (u.streak || 0) + 1 : 1;
+        u.dailyDay = today;
+        const r = dailyReward(u.streak);
+        u.balance += r; t.set('users', me, u);
+        ledger(t, me, r, 'Daily bonus (day ' + u.streak + ' in a row)', 'bonus');
+        return r;
+      });
+    }
+    async function claimDividend(me) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        const today = dayOf(now());
+        if (u.divDay === today) throw E('You already got today\'s dividend.');
+        const r = dividendNow(u, now());
+        if (r < 1) throw E('You need shares to get a dividend.');
+        u.divDay = today; u.balance += r; t.set('users', me, u);
+        ledger(t, me, r, 'Dividend on your shares (' + Math.round(CFG.DIV_RATE * 100) + '%)', 'bonus');
+        return r;
+      });
+    }
+    async function sellSet(me, pin) {
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        accrue(u, now());
+        const ids = Object.keys(u.goods).filter(function (id) { return u.goods[id] > 0; });
+        if (ids.length < CFG.SET_MIN) throw E('You need at least ' + CFG.SET_MIN + ' different kinds of goods for a set.');
+        let sum = 0; u.goods = Object.assign({}, u.goods);
+        ids.forEach(function (id) { sum += goodsWorth(id, now()); if (u.goods[id] === 1) delete u.goods[id]; else u.goods[id] -= 1; });
+        const total = Math.round(sum * (1 + CFG.SET_BONUS));
+        u.balance += total; t.set('users', me, u);
+        ledger(t, me, total, 'Sold a set of ' + ids.length + ' goods (+' + Math.round(CFG.SET_BONUS * 100) + '% bonus)', 'goods');
+        return total;
       });
     }
 
@@ -1077,8 +1349,76 @@ input[type=range]{width:100%;accent-color:var(--green)}
       }
     }
 
+    async function unlockCompany(me, pin, id) {
+      const c = COMPANIES.find(function (x) { return x.id === id; });
+      if (!c) throw E('Unknown company.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        checkPin(u, pin);
+        if (isUnlocked(u, id)) throw E('You can already trade ' + c.name + '.');
+        if (u.balance < CFG.COMPANY_PRICE) throw E("You don't have enough bucks to unlock " + c.name + '.');
+        u.balance -= CFG.COMPANY_PRICE; u.unlocked = (u.unlocked || []).concat([id]);
+        t.set('users', me, u);
+        ledger(t, me, -CFG.COMPANY_PRICE, 'Unlocked ' + c.name + ' to invest in', 'slot');
+        return unlockedCount(u);
+      });
+    }
+
+    /* ----- trusted people (address book) ----- */
+    async function addTrusted(me, card, nickname) {
+      const key = normCard(card), nick = String(nickname || '').trim().slice(0, 30);
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        const cd = await t.get('cards', key);
+        if (!cd) throw E('There is no card with that number.');
+        if (cd.uid === me) throw E('That is your own card.');
+        const other = await t.get('users', cd.uid);
+        if (!other) throw E('There is no card with that number.');
+        const list = u.trusted || [];
+        if (list.some(function (x) { return x.card === key; })) throw E(other.name + ' is already in your trusted people.');
+        if (list.length >= 50) throw E('You can have 50 trusted people at most.');
+        u.trusted = list.concat([{ card: key, name: nick || other.name }]);
+        t.set('users', me, u);
+        return u.trusted[u.trusted.length - 1].name;
+      });
+    }
+    async function removeTrusted(me, card) {
+      const key = normCard(card);
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        u.trusted = (u.trusted || []).filter(function (x) { return x.card !== key; });
+        t.set('users', me, u);
+      });
+    }
+
+    /* ----- decisions ----- */
+    async function decide(me, companyId, optIndex) {
+      const c = COMPANIES.find(function (x) { return x.id === companyId; });
+      if (!c) throw E('Unknown company.');
+      return db.tx(async function (t) {
+        const u = await need(t, 'users', me, 'Account not found.');
+        const h = (u.holdings || {})[companyId];
+        if (!h || h.shares < 1) throw E('You need at least 1 share of ' + c.name + ' to decide for it.');
+        const ts = now();
+        u.decisions = (u.decisions || []).filter(function (d) { return ts - d.t < DEC.KEEP_MS; });
+        const last = u.decisions.filter(function (d) { return d.c === companyId; }).pop();
+        if (last && ts - last.t < DEC.COOLDOWN) throw E('Wait ' + Math.ceil((DEC.COOLDOWN - (ts - last.t)) / 1000) + ' seconds before the next decision for ' + c.name + '.');
+        const o = DECISIONS[decisionIndex(u, companyId)].opts[optIndex];
+        if (!o) throw E('Pick one of the answers.');
+        const impact = Math.round(o.r * DEC.STEP * decisionPower(h.shares) * 10000) / 10000;
+        u.decisions.push({ c: companyId, t: ts, i: impact, a: o.t });
+        u.decisions = u.decisions.slice(-10);
+        u.decCount = (u.decCount || 0) + 1;
+        t.set('users', me, u);
+      });
+    }
+
     return {
-      deleteAccount: deleteAccount,
+      deleteAccount: deleteAccount, claimDaily: claimDaily, claimDividend: claimDividend, sellSet: sellSet, buySavingsAccount: buySavingsAccount, unlockWithPin: unlockWithPin, sellGoods: sellGoods, giveGoods: giveGoods,
+      addTrusted: addTrusted,
+      removeTrusted: removeTrusted,
+      decide: decide,
+      unlockCompany: unlockCompany,
       register: register, login: login, settle: settle, changeName: changeName, changeCode: changeCode,
       changePin: changePin, newCard: newCard, setShop: setShop, setSections: setSections,
       transfer: transfer, payInPerson: payInPerson, donate: donate,
@@ -1093,7 +1433,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
 
   const out = {
     create: create, CFG: CFG, COMPANIES: COMPANIES, Market: Market, fmt: fmt, parseBucks: parseBucks,
-    normCard: normCard, fmtCard: fmtCard, finalPrice: finalPrice, comboInfo: comboInfo, slotLimit: slotLimit, sha256: sha256
+    normCard: normCard, fmtCard: fmtCard, finalPrice: finalPrice, comboInfo: comboInfo, slotLimit: slotLimit, isUnlocked: isUnlocked, dividendNow: dividendNow, dailyReward: dailyReward, goodsName: goodsName, goodsPerTick: goodsPerTick, goodsWorth: goodsWorth, goodsNow: goodsNow, goodsTickOf: goodsTickOf, savingsAccounts: savingsAccounts, savingsTotal: savingsTotal, unlockedCount: unlockedCount, questionFor: questionFor, decisionPower: decisionPower, DEC: DEC, DECISIONS_COUNT: DECISIONS.length, DECISIONS_TEST_ONLY: DECISIONS, sha256: sha256
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = out;
   else root.BucksCore = out;
@@ -1105,10 +1445,12 @@ input[type=range]{width:100%;accent-color:var(--green)}
 'use strict';
 /* ===== Part 1: basics, start screen, home ===== */
 const Core = window.BucksCore, BDB = window.BucksDB;
-const { CFG, fmt, parseBucks, fmtCard, normCard, finalPrice, comboInfo, slotLimit, Market, COMPANIES } = Core;
+const { CFG, fmt, parseBucks, fmtCard, normCard, finalPrice, comboInfo, slotLimit, isUnlocked, unlockedCount, savingsTotal, savingsAccounts, goodsName, goodsPerTick, goodsWorth, goodsNow, goodsTickOf, Market, COMPANIES } = Core;
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const IC = {
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.8 4.5 4.5"/>',
+  book: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>',
   home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
   shop: '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 016 0"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
@@ -1125,6 +1467,12 @@ const D = { users: {}, items: {}, combos: {}, orders: {}, requests: {}, ledger: 
 let subs = [], busy = false, deferred = false, formPhoto = '';
 
 try { S.uid = localStorage.getItem('bucks-uid') || null; } catch (e) { /* private mode */ }
+S.locked = !!S.uid;      /* a remembered person must enter the PIN to start */
+function getSaved() { try { const a = JSON.parse(localStorage.getItem('bucks-saved') || '[]'); return Array.isArray(a) ? a.filter((x) => x && x.uid) : []; } catch (e) { return []; } }
+function setSaved(list) { try { localStorage.setItem('bucks-saved', JSON.stringify(list)); } catch (e) { /* ignore */ } }
+function saveAccount(a) { const l = getSaved().filter((x) => x.uid !== a.uid); l.unshift({ uid: a.uid, name: a.name, card: a.card }); setSaved(l.slice(0, 6)); }
+function forgetSaved(uid) { setSaved(getSaved().filter((x) => x.uid !== uid)); }
+const acctTxt = (r) => (r.acct > 0 && r.acctName) ? ' (' + r.acctName + ')' : '';
 
 /* ---------- this device: look, live sync, version ---------- */
 const VERSION = 'Bucks 2.0';
@@ -1259,6 +1607,14 @@ const sumLine = (html) => html;
 const v = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
 const amtField = (id, label) => '<label class="field"><span>' + (label || 'Amount (bucks)') + '</span><input id="' + (id || 'f_amt') + '" class="input" inputmode="decimal" placeholder="0" autocomplete="off"></label>';
 const cardField = (id, label) => '<label class="field"><span>' + (label || 'Card number') + '</span><input id="' + (id || 'f_card') + '" data-fmt="card" class="input cardnum" placeholder="nl0550 0000 0000 0000 0000" autocomplete="off" autocapitalize="off" spellcheck="false"></label>';
+const cardPicker = (id) => {
+  const u = me(), list = (u && u.trusted) || [];
+  return '<div class="field"><span>Card number</span><div class="row" style="gap:8px"><input id="' + id + '" data-fmt="card" class="input cardnum grow" placeholder="nl0550 0000 0000 0000 0000" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<button type="button" class="btn sm" data-act="togglePick" aria-label="Trusted people" title="Trusted people"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC.book + '</svg></button></div>' +
+    '<div class="list" id="trustpick" data-for="' + id + '" hidden style="margin-top:8px">' + (list.length ? list.map((t) =>
+      '<div class="li" data-act="pickTrusted" data-card="' + esc(t.card) + '" style="cursor:pointer"><div class="avatar av0" style="width:36px;height:36px;font-size:16px">' + initial(t.name) + '</div><div class="grow"><b>' + esc(t.name) + '</b><div class="tiny muted">' + esc(fmtCard(t.card)) + '</div></div></div>').join('')
+      : '<p class="small muted" style="padding:6px 2px">No trusted people yet. Add them in the People tab.</p>') + '</div></div>';
+};
 const actions = (cancel, main, act, extra) => '<div class="actions"><button class="btn ghost" data-act="close">' + cancel + '</button><button class="btn primary" data-act="' + act + '" ' + (extra || '') + '>' + main + '</button></div>';
 const B = (c) => '<b>' + fmt(c) + '</b>';
 const initial = (s) => esc((String(s || '?').trim()[0] || '?').toUpperCase());
@@ -1283,11 +1639,18 @@ function spark(vals, w, h) {
 
 /* ---------- live data + notifications ---------- */
 const seen = { orders: {}, requests: {}, ledger: {} }, primed = {};
+/* decisions of shareholders move prices for everybody: read them from the user documents */
+function syncEffects() {
+  const list = [];
+  Object.values(D.users).forEach((u) => (u.decisions || []).forEach((d) => list.push({ c: d.c, t: d.t, i: d.i })));
+  Market.setEffects(list);
+}
 function startSubs() {
   subs.forEach((u) => u()); subs = [];
   ['users', 'items', 'combos', 'orders', 'requests'].forEach((c) => {
     subs.push(db.sub(c, (rows) => {
       D[c] = {}; rows.forEach((r) => { D[c][r.id] = r; });
+      if (c === 'users') syncEffects();
       D.ready[c] = true; notify(c); schedule(true);
     }));
   });
@@ -1370,7 +1733,17 @@ async function diagFirebase() {
   schedule();
 }
 setTimeout(() => { if (typeof schedule === 'function') schedule(); if (!D.ready.users && window.BUCKS_CFG) diagFirebase(); }, 8300);
+function renderLock() {
+  const app = $('#app'), sv = getSaved().find((x) => x.uid === S.uid), u = me(), name = (u && u.name) || (sv && sv.name) || '';
+  document.body.classList.add('nobar'); renderSheetFor(null);
+  app.innerHTML = '<div class="hero"><div class="bankcard"><div class="chipicon"></div><div class="num">' + esc(sv ? fmtCard(sv.card) : 'nl0550 •••• •••• •••• ••••') + '</div><div class="small">Bucks · household bank</div></div>' +
+    '<h1>Welcome back' + (name ? ', ' + esc(name) : '') + '</h1><p class="muted" style="margin:6px 0 22px">Enter your PIN to start.</p>' +
+    '<button class="btn primary block" data-act="unlockGo">Enter PIN</button>' +
+    '<button class="btn ghost block" style="margin-top:10px" data-act="lockSwitch">Not you? Log out</button><p class="tiny muted" style="margin-top:14px;text-align:center">' + VERSION + '</p></div>';
+  if (!S.lockAsked && !pinCtx) { S.lockAsked = true; setTimeout(() => { if (S.locked && !pinCtx) H.unlockGo(); }, 60); }
+}
 function renderMain(soft) {
+  if (S.uid && S.locked) { renderLock(); return; }
   const ae = document.activeElement;
   if (soft && ae && ae.closest && ae.closest('#app, #sheet') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'range') { deferred = true; return; }
   const app = $('#app');
@@ -1406,6 +1779,9 @@ function renderStart() {
   }
   if (S.start === 'login') {
     app.innerHTML = '<div class="hero"><button class="btn ghost sm" style="align-self:flex-start;margin-bottom:14px" data-act="startBack">← Back</button><h1>Welcome back</h1>' +
+      (getSaved().length ? '<p class="small muted" style="margin:4px 0 8px">Saved on this device: tap your name and enter your PIN.</p><div class="list">' + getSaved().map((a) =>
+        '<div class="li" data-act="savedLogin" data-uid="' + esc(a.uid) + '" style="cursor:pointer"><div class="avatar av0" style="width:36px;height:36px;font-size:16px">' + initial(a.name) + '</div><div class="grow"><b>' + esc(a.name) + '</b><div class="tiny muted">' + esc(fmtCard(a.card)) + '</div></div><span class="chip">PIN</span></div>').join('') +
+        '</div><p class="small muted" style="margin:18px 0 0">Or use your card number and login code:</p>' : '') +
       cardField('l_card') + '<label class="field"><span>Login code</span><input id="l_code" class="input" type="password" autocomplete="current-password"></label>' +
       '<button class="btn primary block" style="margin-top:20px" data-act="doLogin">Log in</button></div>';
     return;
@@ -1422,9 +1798,12 @@ async function afterLogin(uid) {
   try { localStorage.setItem('bucks-uid', uid); } catch (e) { /* ignore */ }
   primed.orders = primed.requests = primed.ledger = false; seen.orders = {}; seen.requests = {}; seen.ledger = {};
   startSubs();
-  try { await api.settle(uid); } catch (e) { console.error(e); }
+  S.locked = false; S.lockAsked = true;
+  try { const n = await api.settle(uid); if (n) saveAccount({ uid: uid, name: n.name, card: n.card }); } catch (e) { console.error(e); }
 }
-function logout() {
+function logout(forget) {
+  if (forget && S.uid) forgetSaved(S.uid);
+  S.locked = false; S.lockAsked = false;
   S.uid = null; S.tab = 'home'; S.shop = null; S.start = 'welcome'; S.notifOpen = false; D.ledger = [];
   try { localStorage.removeItem('bucks-uid'); } catch (e) { /* ignore */ }
   startSubs(); closeDlg(); schedule();
@@ -1457,7 +1836,7 @@ function computeNotifs(uid) {
     }
   });
   Object.values(D.requests).forEach((r) => {
-    const what = (r.kind === 'deposit' ? 'put ' : 'take ') + fmt(r.amount) + ' bucks ' + (r.kind === 'deposit' ? 'in' : 'out of') + ' savings';
+    const what = (r.kind === 'deposit' ? 'put ' : 'take ') + fmt(r.amount) + ' bucks ' + (r.kind === 'deposit' ? 'in' : 'out of') + ' savings' + acctTxt(r);
     if (r.witness === uid && r.status === 'pending') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'todo', tab: 'home', text: r.userName + ' needs you as witness to ' + what + '. Use PIN input.' });
     else if (r.user === uid && r.status === 'approved') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'good', tab: 'hist', text: r.witnessName + ' approved your savings ' + r.kind + '.' });
     else if (r.user === uid && r.status === 'rejected') out.push({ id: 'r' + r.id, ts: r.updatedAt, kind: 'bad', tab: 'home', text: r.witnessName + ' said no to your savings ' + r.kind + '.' });
@@ -1476,9 +1855,9 @@ function bellHtml(u) {
   return '<header class="topbar"><div class="brand">Bucks</div><button class="bell' + (S.notifOpen ? ' on' : '') + '" data-act="bell" aria-label="Notifications"><svg viewBox="0 0 24 24">' + IC.bell + '</svg>' + (fresh ? '<span class="badge">' + (fresh > 9 ? '9+' : fresh) + '</span>' : '') + '</button></header>' + panel;
 }
 function renderApp(u) {
-  const tabs = [['home', 'Home', 'home'], ['shop', 'Buy/Sell', 'shop'], ['conf', 'Confirm', 'check'], ['hist', 'History', 'clock'], ['pay', 'Payment', 'card'], ['set', 'Settings', 'gear']];
+  const tabs = [['home', 'Home', 'home'], ['shop', 'Buy/Sell', 'shop'], ['conf', 'Confirm', 'check'], ['hist', 'History', 'clock'], ['pay', 'Payment', 'card'], ['trust', 'People', 'people'], ['set', 'Settings', 'gear']];
   const todo = todoCount(u.id);
-  const views = { home: viewHome, shop: viewShop, conf: viewConf, hist: viewHist, pay: viewPay, set: viewSettings };
+  const views = { home: viewHome, shop: viewShop, conf: viewConf, hist: viewHist, pay: viewPay, trust: viewTrusted, set: viewSettings };
   $('#app').innerHTML = bellHtml(u) + '<div class="wrap" id="view">' + views[S.tab](u) + '</div><nav class="tabbar">' +
     tabs.map((t) => '<button class="' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"><svg viewBox="0 0 24 24">' + IC[t[2]] + '</svg>' + t[1] +
       (t[0] === 'conf' && todo ? '<span class="badge">' + todo + '</span>' : '') + '</button>').join('') + '</nav>';
@@ -1490,51 +1869,118 @@ function holdingsValue(u) {
   Object.keys(u.holdings || {}).forEach((id) => { t += u.holdings[id].shares * Market.price(id, now); });
   return t;
 }
-function viewHome(u) {
-  const pendingW = Object.values(D.requests).filter((r) => r.witness === u.id && r.status === 'pending').length;
-  const now = Date.now(), hv = holdingsValue(u);
-  const rows = COMPANIES.map((c) => {
-    const h = Market.history(c.id, now, 24), p = h[h.length - 1], first = h[0], ch = (p / first - 1) * 100;
+function investRows(u) {
+  const now = Date.now();
+  return COMPANIES.filter((c) => isUnlocked(u, c.id)).map((c) => {
+    const h = Market.history(c.id, now, 24, 5), p = h[h.length - 1], first = h[0], ch = (p / first - 1) * 100;
     const own = (u.holdings || {})[c.id];
     return '<div class="li" data-act="company" data-id="' + c.id + '" style="cursor:pointer"><div class="grow"><b>' + esc(c.name) + '</b>' + (own ? ' <span class="chip green">' + own.shares + ' owned</span>' : '') + '<div class="tiny muted">' + esc(c.sector) + '</div></div>' +
       spark(h, 70, 26) + '<div style="text-align:right;min-width:74px"><b>' + fmt(p) + '</b><div class="tiny ' + (ch >= 0 ? 'pos' : 'neg') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</div></div></div>';
   }).join('');
-  const nxt = Math.max(0, Market.nextChange(now) - now);
+}
+function investHead(u) {
+  const n = unlockedCount(u);
+  return '<p class="small muted" style="margin:6px 0 4px">Every second each price moves up or down by at most 5%, so you can win or lose bucks. The % is the change over the last 2 minutes.</p>' +
+    '<div class="row sp wrapx" style="margin:8px 0 10px"><span class="small">You can trade <b>' + n + '</b> of <b>' + COMPANIES.length + '</b> companies</span>' +
+    (n < COMPANIES.length ? '<button class="btn sm" data-act="moreCos">More companies</button>' : '') + '</div>';
+}
+function dlgMoreCos() {
+  const u = me(), locked = COMPANIES.filter((c) => !isUnlocked(u, c.id));
+  dialog('<h2>More companies</h2><p class="muted small">You start with ' + CFG.INVEST_FREE + ' companies. Every extra company costs <b>' + fmt(CFG.COMPANY_PRICE) + ' bucks</b> once, then you can trade it for good. You have ' + fmt(u.balance) + ' bucks.</p>' +
+    '<label class="field"><input id="unq" class="input" placeholder="Search a company or sector" autocomplete="off"></label>' +
+    '<div class="list" id="unlist" style="max-height:48vh;overflow:auto">' + locked.map((c) =>
+      '<div class="li" data-name="' + esc((c.name + ' ' + c.sector).toLowerCase()) + '"><div class="grow"><b>' + esc(c.name) + '</b><div class="tiny muted">' + esc(c.sector) + '</div></div><button class="btn sm primary" data-act="unlockCo" data-id="' + c.id + '">Unlock · ' + fmt(CFG.COMPANY_PRICE) + '</button></div>').join('') + '</div>' +
+    '<button class="btn ghost block" style="margin-top:12px" data-act="close">Close</button>');
+}
+function refreshMarket() {
+  const u = me(); if (!u || document.hidden) return;
+  refreshGoods();
+  const l = document.getElementById('invlist'); if (l) l.innerHTML = investRows(u);
+  const hv = document.getElementById('hvval'); if (hv) hv.textContent = fmt(holdingsValue(u));
+  const cv = document.getElementById('coview'); if (cv) cv.innerHTML = coviewHtml(cv.dataset.id, u);
+}
+function viewHome(u) {
+  const pendingW = Object.values(D.requests).filter((r) => r.witness === u.id && r.status === 'pending').length;
+  const now = Date.now(), hv = holdingsValue(u);
+  const rows = investRows(u);
   return '<div class="stack">' +
-    (db.mode === 'demo' ? '<div class="note">Demo mode: your data stays on this device. <a href="#" data-act="goLive" style="color:inherit;font-weight:800">Set up live sync</a> to share it between phones.</div>' : '') +
     '<div class="bankcard"><div class="row sp"><div class="row" style="gap:12px;position:relative;z-index:1"><div class="chipicon"></div><svg class="contactless" viewBox="0 0 24 24"><path d="M8 8a6 6 0 010 8M12 5.5a10 10 0 010 13M16 3a14 14 0 010 18"/></svg></div><span class="wordmark">BUCKS</span></div>' +
     '<div><div class="num" style="position:relative;z-index:1">' + esc(fmtCard(u.card)) + '</div>' +
     '<div class="row sp" style="margin-top:12px;align-items:flex-end;position:relative;z-index:1"><div><div class="small" style="opacity:.85">Balance</div><div class="bal">' + fmt(u.balance) + ' <span class="small">bucks</span></div></div><div style="text-align:right;min-width:0"><div class="tiny" style="opacity:.8">Card holder</div><b class="clamp1" style="display:block;max-width:130px;margin-left:auto">' + esc(u.name) + '</b><button class="cardcopy" data-act="copyCard" aria-label="Copy card number" style="margin-top:6px">Copy number</button></div></div></div></div>' +
     '<div class="tiles"><button class="tile" data-act="send"><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Send</button><button class="tile" data-act="goTab" data-tab="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Pay</button><button class="tile" data-act="bank" data-kind="deposit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 12h6"/></svg>Save</button><button class="tile" data-act="toInvest"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>Invest</button></div>' +
-    '<div class="stats"><div class="stat"><span class="small muted">Savings</span>' + B(u.savings) + '</div><div class="stat"><span class="small muted">Debt</span><b class="' + (u.debt ? 'neg' : '') + '">' + fmt(u.debt) + '</b></div><div class="stat"><span class="small muted">Shares</span>' + B(hv) + '</div></div>' +
+    '<div class="stats"><div class="stat"><span class="small muted">Savings</span>' + B(savingsTotal(u)) + '</div><div class="stat"><span class="small muted">Debt</span><b class="' + (u.debt ? 'neg' : '') + '">' + fmt(u.debt) + '</b></div><div class="stat"><span class="small muted">Shares</span><b id="hvval">' + fmt(hv) + '</b></div></div>' +
     '<div class="card"><div class="row sp"><h3>Savings</h3><span class="chip gold">+' + Math.round(CFG.RATE * 100) + '% every day</span></div>' +
-    '<p class="small muted" style="margin:6px 0 12px">Interest is added on top of everything you saved (compound). You can keep up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks here. A second person has to witness every put-in and take-out.</p>' +
-    '<div class="row wrapx"><button class="btn" data-act="bank" data-kind="deposit">Put in</button><button class="btn" data-act="bank" data-kind="withdraw">Take out</button><button class="btn gold" data-act="witness">PIN input' + (pendingW ? ' <span class="badge">' + pendingW + '</span>' : '') + '</button></div></div>' +
+    '<p class="small muted" style="margin:6px 0 12px">Interest is added on top of everything you saved (compound). Each account holds up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks. A second person has to witness every put-in and take-out.</p>' +
+    '<div class="list">' + savingsAccounts(u).map((a) => '<div class="li"><div class="grow"><b>' + esc(a.name) + '</b><div class="small muted">' + fmt(a.amt) + ' bucks</div></div><button class="btn sm" data-act="bank" data-kind="deposit" data-acct="' + a.i + '">Put in</button><button class="btn sm" data-act="bank" data-kind="withdraw" data-acct="' + a.i + '">Take out</button></div>').join('') + '</div>' +
+    '<div class="row wrapx" style="margin-top:12px">' + (savingsAccounts(u).length < CFG.SAVINGS_ACCT_MAX ? '<button class="btn" data-act="newAcct">New account · ' + fmt(CFG.SAVINGS_ACCT_PRICE) + ' bucks</button>' : '<span class="small muted" style="align-self:center">You have all ' + CFG.SAVINGS_ACCT_MAX + ' accounts.</span>') +
+    '<button class="btn gold" data-act="witness">PIN input' + (pendingW ? ' <span class="badge">' + pendingW + '</span>' : '') + '</button></div></div>' +
     '<div class="card"><div class="row sp"><h3>Bank loan</h3><span class="chip ' + (u.debt ? 'red' : 'green') + '">' + (u.debt ? 'You owe ' + fmt(u.debt) : 'No debt') + '</span></div>' +
     '<p class="small muted" style="margin:6px 0 12px">You can borrow up to ' + fmt(CFG.LOAN_MAX) + ' bucks from the bank. Pay it back whenever you like.</p>' +
     '<div class="row"><button class="btn" data-act="borrow">Borrow</button><button class="btn" data-act="repay"' + (u.debt ? '' : ' disabled') + '>Pay back</button></div></div>' +
-    '<div class="card" id="investcard"><div class="row sp"><h3>Invest</h3><span class="chip blue">Prices move every hour</span></div>' +
-    '<p class="small muted" style="margin:6px 0 4px">Next price change in <b id="countdown">' + countdown(nxt) + '</b>. Prices can go up or down, so you can win or lose bucks.</p><div class="list">' + rows + '</div></div></div>';
+    '<div class="card" id="investcard"><div class="row sp"><h3>Invest</h3><span class="chip blue">Prices move every second</span></div>' + investHead(u) + '<div class="list" id="invlist">' + rows + '</div></div>' +
+ '<div class="card" id="earnbox">' + earnInner(u) + '</div>' +
+    '<div class="card" id="goodsbox" data-tick="' + goodsTickOf(Date.now()) + '">' + goodsInner(u, Date.now()) + '</div></div>';
+}
+function earnInner(u) {
+  const t = Date.now(), got = u.dailyDay != null && u.dailyDay === dayNow();
+  const streak = (u.dailyDay === dayNow() || u.dailyDay === dayNow() - 1) ? (u.streak || 0) : 0, next = Core.dailyReward(got ? streak + 1 : streak + 1), div = Core.dividendNow(u, t), divDone = u.divDay === dayNow();
+  const kinds = Object.values(goodsNow(u, t)).filter((n) => n > 0).length;
+  return '<div class="row sp"><h3>More ways to earn</h3><span class="chip green">Every day</span></div>' +
+    '<div class="list">' +
+    '<div class="li"><div class="grow"><b>Daily bonus</b><div class="tiny muted">' + (got ? 'Done today. Tomorrow: ' + fmt(next) + ' bucks (' + streak + ' day' + (streak > 1 ? 's' : '') + ' in a row)' : fmt(next) + ' bucks. Come every day for a bigger bonus.') + '</div></div><button class="btn sm primary" data-act="claimDaily"' + (got ? ' disabled' : '') + '>Claim</button></div>' +
+    '<div class="li"><div class="grow"><b>Dividend</b><div class="tiny muted">' + (divDone ? 'Done today.' : div > 0 ? fmt(div) + ' bucks: ' + Math.round(Core.CFG.DIV_RATE * 100) + '% of your shares.' : 'Buy shares to get a daily dividend.') + '</div></div><button class="btn sm primary" data-act="claimDiv"' + (divDone || div < 1 ? ' disabled' : '') + '>Claim</button></div>' +
+    '<div class="li"><div class="grow"><b>Mixed set of goods</b><div class="tiny muted">Sell one of each kind together for ' + Math.round(Core.CFG.SET_BONUS * 100) + '% extra. Needs ' + Core.CFG.SET_MIN + ' kinds (you have ' + kinds + ').</div></div><button class="btn sm primary" data-act="sellSet"' + (kinds < Core.CFG.SET_MIN ? ' disabled' : '') + '>Sell set</button></div>' +
+    '<div class="li"><div class="grow"><b>Shop bonus</b><div class="tiny muted">The bank adds ' + Math.round(Core.CFG.SELL_BONUS * 100) + '% (up to ' + fmt(Core.CFG.SELL_BONUS_MAX) + ' bucks) on top of every sale you finish.</div></div></div></div>';
+}
+function goodsInner(u, t) {
+  const g = goodsNow(u, t), ids = Object.keys(g).filter((id) => g[id] > 0 && COMPANIES.some((c) => c.id === id)), hold = Object.keys(u.holdings || {}).filter((id) => COMPANIES.some((c) => c.id === id));
+  return '<div class="row sp"><h3>Your goods</h3><span class="chip blue">Every ' + Math.round(CFG.GOODS_MS / 60000) + ' min</span></div>' +
+    '<p class="small muted" style="margin:6px 0 10px">Every company you own shares of hands you goods every ' + Math.round(CFG.GOODS_MS / 60000) + ' minutes. More shares means more goods. Sell them for bucks, or give them to someone.</p>' +
+    (hold.length ? '<p class="small" style="margin:0 0 10px">' + hold.map((id) => '<span class="chip">+' + goodsPerTick((u.holdings[id] || {}).shares) + ' ' + esc(goodsName(id)) + '</span>').join(' ') + '</p>' +
+      '<p class="tiny muted" style="margin:0 0 10px">Next delivery in <b id="goodsnext">' + countdown((goodsTickOf(t) + 1) * CFG.GOODS_MS - t) + '</b></p>' : '<p class="small muted">Buy shares of a company below to start getting goods.</p>') +
+    (ids.length ? '<div class="list">' + ids.map((id) => {
+      const c = COMPANIES.find((x) => x.id === id), w = goodsWorth(id, t);
+      return '<div class="li"><div class="grow"><b>' + g[id] + ' × ' + esc(goodsName(id)) + '</b><div class="tiny muted">' + esc(c.name) + ' · ' + fmt(w) + ' each · ' + fmt(w * g[id]) + ' in total</div></div>' +
+        '<button class="btn sm" data-act="sellGoods" data-id="' + id + '">Sell</button><button class="btn sm" data-act="giveGoods" data-id="' + id + '">Give</button></div>';
+    }).join('') + '</div>' : (hold.length ? '<p class="small muted">No goods yet. The first ones arrive at the next delivery.</p>' : ''));
+}
+function refreshGoods() {
+  const u = me(), b = document.getElementById('goodsbox'); if (!u || !b || document.hidden) return;
+  const t = Date.now(), tk = String(goodsTickOf(t));
+  if (b.dataset.tick !== tk) { b.dataset.tick = tk; b.innerHTML = goodsInner(u, t); }
+  const n = document.getElementById('goodsnext'); if (n) n.textContent = countdown((goodsTickOf(t) + 1) * CFG.GOODS_MS - t);
+}
+function dlgGoods(kind, id) {
+  const u = me(), t = Date.now(), have = goodsNow(u, t)[id] || 0, w = goodsWorth(id, t);
+  if (!have) return toast('You have none of those yet.', 'err');
+  dialog('<h2>' + (kind === 'sell' ? 'Sell ' : 'Give ') + esc(goodsName(id)) + '</h2><p class="muted small">You have ' + have + '. ' + (kind === 'sell' ? 'The market pays ' + fmt(w) + ' bucks for each one right now.' : 'Pick who gets them.') + '</p>' +
+    (kind === 'give' ? cardPicker('f_card') : '') + '<label class="field"><span>How many?</span><input id="f_qty" class="input" inputmode="numeric" value="' + have + '"></label>' +
+    actions('Cancel', 'Next', kind === 'sell' ? 'doSellGoods' : 'doGiveGoods', 'data-id="' + id + '"'));
+}
+function dlgNewAcct() {
+  dialog('<h2>New savings account</h2><p class="muted small">A new account costs ' + fmt(CFG.SAVINGS_ACCT_PRICE) + ' bucks. You can have ' + CFG.SAVINGS_ACCT_MAX + ' in total, and each one earns interest.</p>' +
+    '<label class="field"><span>Name (for example Holiday)</span><input id="f_aname" class="input" maxlength="20" autocomplete="off"></label>' + actions('Cancel', 'Next', 'doNewAcct'));
 }
 function countdown(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 
 /* money dialogs */
 function dlgSend() {
-  dialog('<h2>Send bucks</h2><p class="muted small">You need the other person\'s card number.</p>' + cardField('f_card') + amtField() +
+  dialog('<h2>Send bucks</h2><p class="muted small">Pick a trusted person from the book, or type a card number.</p>' + cardPicker('f_card') + amtField() +
     '<label class="field"><span>Note (optional)</span><input id="f_note" class="input" maxlength="60"></label>' + actions('Cancel', 'Next', 'doSend'));
 }
-function dlgBank(kind) {
-  const list = others();
+function dlgBank(kind, acct) {
+  const list = others(), u = me(), accts = savingsAccounts(u);
   if (!list.length) { dialog('<h2>No witness yet</h2><p class="muted">A second person has to witness this. Ask them to make their card first.</p><div class="actions"><button class="btn primary" data-act="close">OK</button></div>'); return; }
   dialog('<h2>' + (kind === 'deposit' ? 'Put money in savings' : 'Take money out of savings') + '</h2>' +
-    '<p class="muted small">' + (kind === 'deposit' ? 'You have ' + fmt(me().balance) + ' bucks to put in.' : 'You have ' + fmt(me().savings) + ' bucks in savings.') + ' The witness gets a message on their phone and enters their PIN to approve it.</p>' +
+    '<p class="muted small">' + (kind === 'deposit' ? 'You have ' + fmt(u.balance) + ' bucks to put in.' : 'Pick the account and the amount.') + ' The witness gets a message on their phone and enters their PIN to approve it.</p>' +
+    (accts.length > 1 ? '<label class="field"><span>Savings account</span><select id="f_acct" class="input">' + accts.map((a) => '<option value="' + a.i + '"' + (a.i === (acct | 0) ? ' selected' : '') + '>' + esc(a.name) + ' · ' + fmt(a.amt) + '</option>').join('') + '</select></label>' : '') +
     amtField() + '<label class="field"><span>Witness</span><select id="f_wit" class="input">' + list.map((o) => '<option value="' + esc(o.card) + '">' + esc(o.name) + '</option>').join('') + '</select></label>' +
     actions('Cancel', 'Next', 'doBank', 'data-kind="' + kind + '"'));
 }
 function dlgWitness() {
   const mine = Object.values(D.requests).filter((r) => r.witness === S.uid && r.status === 'pending').sort((a, b) => a.createdAt - b.createdAt);
   dialog('<h2>PIN input</h2>' + (mine.length ? '<p class="muted small">Someone asks you to witness. Check that they are really with you, tap Approve, then enter your PIN on the keypad.</p>' +
-    mine.map((r) => '<div class="card flat" style="margin-top:12px"><b>' + esc(r.userName) + '</b> wants to ' + (r.kind === 'deposit' ? 'put <b>' + fmt(r.amount) + '</b> bucks in savings' : 'take <b>' + fmt(r.amount) + '</b> bucks out of savings') +
+    mine.map((r) => '<div class="card flat" style="margin-top:12px"><b>' + esc(r.userName) + '</b> wants to ' + (r.kind === 'deposit' ? 'put <b>' + fmt(r.amount) + '</b> bucks in savings' : 'take <b>' + fmt(r.amount) + '</b> bucks out of savings') + esc(acctTxt(r)) +
       '<div class="row" style="margin-top:12px"><button class="btn danger grow" data-act="doWitness" data-id="' + r.id + '" data-ok="0">No</button><button class="btn primary grow" data-act="doWitness" data-id="' + r.id + '" data-ok="1">Approve</button></div></div>').join('')
     : '<p class="empty">Nobody is waiting for you.</p>') + '<div class="actions"><button class="btn ghost" data-act="close">Close</button></div>');
 }
@@ -1543,16 +1989,42 @@ function dlgLoan(kind) {
   dialog('<h2>' + (kind === 'borrow' ? 'Borrow from the bank' : 'Pay back the bank') + '</h2><p class="muted small">' +
     (kind === 'borrow' ? 'You can still borrow ' + fmt(CFG.LOAN_MAX - u.debt) + ' bucks.' : 'You owe ' + fmt(u.debt) + ' bucks.') + '</p>' + amtField() + actions('Cancel', 'Next', 'doLoan', 'data-kind="' + kind + '"'));
 }
-function dlgCompany(id) {
-  const c = COMPANIES.find((x) => x.id === id), u = me(), now = Date.now();
-  const h = Market.history(id, now, 48), p = h[h.length - 1], d24 = (p / h[0] - 1) * 100;
+function newsHtml(id) {
+  const now = Date.now(), items = [];
+  Object.values(D.users).forEach((x) => (x.decisions || []).forEach((d) => { if (d.c === id && now - d.t < 3600000) items.push({ name: x.name, a: d.a, t: d.t }); }));
+  items.sort((a, b) => b.t - a.t);
+  if (!items.length) return '';
+  return '<div class="card flat small" style="margin-top:10px"><b>Decisions</b>' + items.slice(0, 4).map((i) => '<div style="margin-top:6px"><b>' + esc(i.name) + '</b> chose: ' + esc(i.a) + ' <span class="tiny muted">· ' + Math.max(1, Math.round((now - i.t) / 60000)) + ' min ago</span></div>').join('') + '</div>';
+}
+function coviewHtml(id, u) {
+  const c = COMPANIES.find((x) => x.id === id), now = Date.now();
+  const h = Market.history(id, now, 48, 5), p = h[h.length - 1], d = (p / h[0] - 1) * 100;
   const own = (u.holdings || {})[id] || { shares: 0, spent: 0 };
   const val = own.shares * p, pl = val - own.spent;
-  dialog('<div class="row sp"><div><h2>' + esc(c.name) + '</h2><span class="muted small">' + esc(c.sector) + '</span></div><div style="text-align:right"><b style="font-size:24px">' + fmt(p) + '</b><div class="small ' + (d24 >= 0 ? 'pos' : 'neg') + '">' + (d24 >= 0 ? '+' : '') + d24.toFixed(1) + '% (' + (h.length - 1) + 'h)</div></div></div>' +
+  return '<div class="row sp"><div><h2>' + esc(c.name) + '</h2><span class="muted small">' + esc(c.sector) + '</span></div><div style="text-align:right"><b style="font-size:24px">' + fmt(p) + '</b><div class="small ' + (d >= 0 ? 'pos' : 'neg') + '">' + (d >= 0 ? '+' : '') + d.toFixed(1) + '% (4 min)</div></div></div>' +
     '<div style="margin:12px 0">' + spark(h, 320, 90).replace('class="spark"', 'class="spark" style="width:100%;height:auto"') + '</div>' +
-    '<div class="card flat small">You own <b>' + own.shares + '</b> share' + (own.shares === 1 ? '' : 's') + (own.shares ? ' worth <b>' + fmt(val) + '</b> · <span class="' + (pl >= 0 ? 'pos' : 'neg') + '">' + (pl >= 0 ? '+' : '') + fmt(pl) + ' bucks</span>' : '') + '</div>' +
-    '<label class="field"><span>How many shares?</span><input id="f_qty" class="input" inputmode="numeric" value="1"></label>' + '<div class="actions"><button class="btn danger" data-act="doTrade" data-id="' + id + '" data-side="sell"' + (own.shares ? '' : ' disabled') + '>Sell</button><button class="btn primary" data-act="doTrade" data-id="' + id + '" data-side="buy">Buy</button></div>' +
+    '<div class="card flat small">You own <b>' + own.shares + '</b> share' + (own.shares === 1 ? '' : 's') + (own.shares ? ' worth <b>' + fmt(val) + '</b> · <span class="' + (pl >= 0 ? 'pos' : 'neg') + '">' + (pl >= 0 ? '+' : '') + fmt(pl) + ' bucks</span><div class="tiny muted" style="margin-top:4px">Your power over ' + esc(c.name) + ': <b>' + Math.round(Core.decisionPower(own.shares) * 100) + '%</b>. Own more shares for more power.</div>' : '<div class="tiny muted" style="margin-top:4px">Own at least 1 share to make decisions for this company.</div>') + '</div>' + newsHtml(id);
+}
+function dlgCompany(id) {
+  const u = me();
+  dialog('<div id="coview" data-id="' + id + '">' + coviewHtml(id, u) + '</div>' +
+    '<label class="field"><span>How many shares?</span><input id="f_qty" class="input" inputmode="numeric" value="1"></label>' +
+    '<p class="small" style="margin:0 0 8px">Goods: <b>' + goodsPerTick(((u.holdings || {})[id] || {}).shares || 1) + ' × ' + esc(goodsName(id)) + '</b> every ' + Math.round(CFG.GOODS_MS / 60000) + ' min' + (((u.holdings || {})[id] || {}).shares ? '' : ' (with 1 share; more shares, more goods)') + '</p>' +
+    '<p class="tiny muted" style="margin-top:-6px">The price changes every second. You pay the price at the moment you confirm.</p>' +
+    '<div class="actions"><button class="btn danger" data-act="doTrade" data-id="' + id + '" data-side="sell"' + (((u.holdings || {})[id] || {}).shares ? '' : ' disabled') + '>Sell</button><button class="btn primary" data-act="doTrade" data-id="' + id + '" data-side="buy">Buy</button></div>' +
+    '<button class="btn block" style="margin-top:10px" data-act="decide" data-id="' + id + '">Make a decision for this company</button>' +
     '<button class="btn ghost block" style="margin-top:10px" data-act="close">Close</button>');
+}
+function dlgDecision(id) {
+  const u = me(), c = COMPANIES.find((x) => x.id === id), own = (u.holdings || {})[id];
+  if (!own || own.shares < 1) return toast('You need at least 1 share of ' + c.name + ' to decide for it.', 'err');
+  const last = (u.decisions || []).filter((d) => d.c === id).pop(), wait = last ? Core.DEC.COOLDOWN - (Date.now() - last.t) : 0;
+  if (wait > 0) return toast('Wait ' + Math.ceil(wait / 1000) + ' seconds before the next decision for ' + c.name + '.', 'err');
+  const q = Core.questionFor(u, id);
+  dialog('<h2>' + esc(c.name) + '</h2><p class="muted small">You are the boss now. Your power: ' + Math.round(Core.decisionPower(own.shares) * 100) + '%. Think well: the market reacts to what you choose.</p>' +
+    '<p style="font-weight:700;margin:12px 0">' + esc(q.text) + '</p>' +
+    '<div class="stack">' + q.answers.map((a, k) => '<button class="btn block" data-act="pickDec" data-id="' + id + '" data-o="' + k + '">' + esc(a) + '</button>').join('') + '</div>' +
+    '<button class="btn ghost block" style="margin-top:12px" data-act="close">Not now</button>');
 }
 
 /* ===== Part 2: shops (map, browsing, managing) ===== */
@@ -1878,7 +2350,7 @@ function orderCard(o, role) {
     (role === 'seller' ? 'Bought by ' : 'From ') + esc(other) + ' · ' + fmt(o.total) + ' bucks · ' + when(o.updatedAt) + '</div>' + (act ? '<div class="row" style="margin-top:10px">' + act + '</div>' : '') + '</div>';
 }
 function reqCard(r, uid) {
-  const what = r.kind === 'deposit' ? 'put ' + fmt(r.amount) + ' bucks in savings' : 'take ' + fmt(r.amount) + ' bucks out of savings';
+  const what = (r.kind === 'deposit' ? 'put ' + fmt(r.amount) + ' bucks in savings' : 'take ' + fmt(r.amount) + ' bucks out of savings') + acctTxt(r);
   const chip = { pending: ['Waiting', 'gold'], approved: ['Approved', 'green'], rejected: ['Said no', 'red'], cancelled: ['Cancelled', ''] }[r.status];
   let act = '';
   if (r.status === 'pending' && r.witness === uid) act = '<button class="btn primary grow" data-act="witness">Enter PIN</button>';
@@ -1900,7 +2372,7 @@ function viewConf(u) {
 }
 
 /* ---------- history ---------- */
-const GROUPS = { all: null, shop: ['buy', 'sale', 'refund', 'slot'], money: ['transfer', 'donation', 'payment', 'start'], bank: ['savings', 'interest', 'loan'], invest: ['invest'] };
+const GROUPS = { all: null, shop: ['buy', 'sale', 'refund', 'slot'], money: ['transfer', 'donation', 'payment', 'start'], bank: ['savings', 'interest', 'loan'], invest: ['invest', 'goods', 'bonus'] };
 function histBodyHtml() {
   const g = GROUPS[S.hist], q = (S.hq || '').trim().toLowerCase();
   const rows = D.ledger.filter((l) => (!g || g.indexOf(l.type) >= 0) && (!q || l.label.toLowerCase().indexOf(q) >= 0));
@@ -1923,18 +2395,38 @@ function viewPay(u) {
 }
 
 /* ---------- settings ---------- */
+/* ---------- TRUSTED PEOPLE ---------- */
+function trustedRow(t, holder) {
+  return '<div class="li"><div class="avatar av0" style="width:40px;height:40px;font-size:18px">' + initial(t.name) + '</div><div class="grow"><b>' + esc(t.name) + '</b>' +
+    '<div class="tiny muted">' + esc(fmtCard(t.card)) + (holder && holder !== t.name ? ' · ' + esc(holder) : '') + '</div></div>' +
+    '<button class="btn sm primary" data-act="sendTo" data-card="' + esc(t.card) + '">Send</button><button class="btn sm ghost" data-act="untrust" data-card="' + esc(t.card) + '" aria-label="Remove">Remove</button></div>';
+}
+function viewTrusted(u) {
+  const list = u.trusted || [], have = new Set(list.map((t) => t.card));
+  const byCard = {}; Object.values(D.users).forEach((x) => { byCard[x.card] = x; });
+  const hh = Object.values(D.users).filter((x) => x.id !== u.id && !have.has(x.card));
+  return '<div class="head"><h2>Trusted people</h2></div><div class="stack">' +
+    '<p class="small muted">People you send bucks to. In <b>Send</b>, tap the little book next to the card number and pick a name. You do not have to type the long number.</p>' +
+    '<div class="card"><div class="row sp"><h3>Your trusted people</h3><button class="btn sm primary" data-act="addTrustedDlg">Add by card number</button></div>' +
+    (list.length ? '<div class="list" style="margin-top:10px">' + list.map((t) => trustedRow(t, byCard[t.card] && byCard[t.card].name)).join('') + '</div>' : '<p class="empty">Nobody yet. Add someone from the household below, or with a card number.</p>') + '</div>' +
+    (hh.length ? '<div class="card"><h3>In your household</h3><p class="small muted" style="margin:4px 0 8px">Tap Add to trust a person.</p><div class="list">' + hh.map((x) =>
+      '<div class="li"><div class="avatar av1" style="width:40px;height:40px;font-size:18px">' + initial(x.name) + '</div><div class="grow"><b>' + esc(x.name) + '</b><div class="tiny muted">' + esc(fmtCard(x.card)) + '</div></div><button class="btn sm" data-act="trustAdd" data-card="' + esc(x.card) + '">Add</button></div>').join('') + '</div></div>' : '') + '</div>';
+}
+function dlgAddTrusted() {
+  dialog('<h2>Add a trusted person</h2><p class="muted small">Type their card number. You can give them a name you will recognise.</p>' + cardField('t_card') +
+    '<label class="field"><span>Name (optional)</span><input id="t_name" class="input" maxlength="30" placeholder="For example: Mom"></label>' + actions('Cancel', 'Add', 'doAddTrusted'));
+}
+
 function viewSettings(u) {
   const rule = (t) => '<li>' + t + '</li>';
   return '<div class="head"><h2>Settings</h2><span class="chip">' + VERSION + '</span></div><div class="stack">' +
     '<div class="card"><h3>My card</h3><div class="row sp" style="margin-top:8px"><span class="muted">Name</span><b>' + esc(u.name) + '</b></div><div class="row sp"><span class="muted">Card number</span><span class="cardnum">' + esc(fmtCard(u.card)) + '</span></div>' +
     '<div class="row wrapx" style="margin-top:12px"><button class="btn sm" data-act="editName">Change name</button><button class="btn sm" data-act="newCardDlg">New card number</button><button class="btn sm" data-act="changePin">Change PIN</button><button class="btn sm" data-act="changeCode">Change login code</button></div></div>' +
     '<div class="card"><h3>My shop</h3><p class="small muted" style="margin:6px 0 10px">' + esc(u.shop.name) + '</p><div class="row wrapx"><button class="btn sm" data-act="place">Shop name</button><button class="btn sm" data-act="sections">Sections</button></div></div>' +
-    '<div class="card"><h3>Live sync</h3><p class="small muted" style="margin:6px 0 10px">' + (db.mode === 'live' ? 'Connected. Everything updates live on every phone.' : 'Demo mode: your data is only on this device.') + '</p><button class="btn sm" data-act="goLive">' + (db.mode === 'live' ? 'Connection settings' : 'Set up live sync') + '</button></div>' +
     '<div class="card"><h3>The rules</h3><ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.7">' +
     rule('Everyone starts with <b>' + fmt(CFG.START) + ' bucks</b>.') + rule('The bank lends <b>' + fmt(CFG.LOAN_MAX) + ' bucks</b> at most.') + rule('Savings grow <b>' + Math.round(CFG.RATE * 100) + '% per day</b> (up to ' + fmt(CFG.SAVINGS_CAP) + ' bucks). A witness approves put-in and take-out.') +
-    rule('<b>' + CFG.FREE_SLOTS + ' items</b> can be in your shop at once. An extra slot costs <b>' + fmt(CFG.SLOT_PRICE) + ' bucks</b>.') + rule('At most <b>' + CFG.DONATION_MAX + ' donations</b> in a shop.') + rule('Bucks are held until the seller confirms and you confirm you got it.') + '</ul></div>' +
-    '<div class="card"><h3>This device</h3><p class="small muted" style="margin:6px 0 10px">Look of the app on this phone only.</p>' + themeButtons() + '</div>' +
-    '<button class="btn danger block" data-act="logout">Log out</button>' +
+    rule('<b>' + CFG.FREE_SLOTS + ' items</b> can be in your shop at once. An extra slot costs <b>' + fmt(CFG.SLOT_PRICE) + ' bucks</b>.') + rule('At most <b>' + CFG.DONATION_MAX + ' donations</b> in a shop.') + rule('Bucks are held until the seller confirms and you confirm you got it.') + rule('Share prices move <b>every second</b> by up to 5%. You start with <b>' + CFG.INVEST_FREE + ' companies</b> of ' + COMPANIES.length + '. Each extra company costs <b>' + fmt(CFG.COMPANY_PRICE) + ' bucks</b> once.') + '</ul></div>' +
+    '<div class="card"><h3>Log out</h3><p class="small muted" style="margin:6px 0 10px">Your account stays saved on this device. Next time you only need your PIN.</p><div class="row wrapx"><button class="btn danger" data-act="logout">Log out</button><button class="btn sm ghost" data-act="logoutForget">Log out and forget me</button></div></div>' +
     '<div class="card"><h3>Delete my account</h3><p class="small muted" style="margin:6px 0 10px">Removes your card, shop and history for good. This cannot be undone.</p><button class="btn sm danger" data-act="deleteAcct">Delete my account</button></div>' +
     '<p class="tiny muted" style="text-align:center">' + VERSION + '</p></div>';
 }
@@ -2003,12 +2495,34 @@ const H = {
     if (a > me().balance) return toast("You don't have enough bucks.", 'err');
     askPin({ action: 'Send <b>' + fmt(a) + ' bucks</b> to <b>' + esc(to.name) + '</b>', detail: note ? 'Note: ' + esc(note) : '', okMsg: 'Sent ' + fmt(a) + ' bucks', onDone: (pin) => api.transfer(S.uid, pin, card, a, note) });
   },
-  bank: (el) => dlgBank(el.dataset.kind),
+  bank: (el) => dlgBank(el.dataset.kind, el.dataset.acct),
+  newAcct: dlgNewAcct,
+  claimDaily: () => run(async () => { const r = await api.claimDaily(S.uid); toast('+' + fmt(r) + ' bucks. See you tomorrow!', 'good'); }, null),
+  claimDiv: () => run(async () => { const r = await api.claimDividend(S.uid); toast('Dividend: +' + fmt(r) + ' bucks', 'good'); }, null),
+  sellSet: () => askPin({ action: 'Sell a <b>mixed set</b> of goods', detail: 'One of each kind, with ' + Math.round(CFG.SET_BONUS * 100) + '% bonus.', okMsg: 'Set sold!', onDone: (pin) => api.sellSet(S.uid, pin) }),
+  doNewAcct: () => { const name = v('f_aname').trim(); askPin({ action: 'Open a new savings account' + (name ? ' <b>' + esc(name) + '</b>' : ''), detail: 'It costs <b>' + fmt(CFG.SAVINGS_ACCT_PRICE) + ' bucks</b>.', okMsg: 'New savings account opened', onDone: (pin) => api.buySavingsAccount(S.uid, pin, name) }); },
+  sellGoods: (el) => dlgGoods('sell', el.dataset.id),
+  giveGoods: (el) => dlgGoods('give', el.dataset.id),
+  doSellGoods: (el) => {
+    const id = el.dataset.id, q = parseInt(v('f_qty'), 10);
+    if (!(q >= 1)) return toast('Pick how many.', 'err');
+    askPin({ action: 'Sell <b>' + q + ' ' + esc(goodsName(id)) + '</b>', detail: 'The market pays <b>' + fmt(goodsWorth(id, Date.now()) * q) + ' bucks</b> now.', okMsg: 'Sold!', onDone: (pin) => api.sellGoods(S.uid, pin, id, q) });
+  },
+  doGiveGoods: (el) => {
+    const id = el.dataset.id, q = parseInt(v('f_qty'), 10), card = normCard(v('f_card'));
+    if (!card) return toast('Enter the card number of who gets them.', 'err');
+    if (!(q >= 1)) return toast('Pick how many.', 'err');
+    const to = Object.values(D.users).find((u) => u.card === card);
+    if (!to) return toast('That card number does not exist.', 'err');
+    if (to.id === S.uid) return toast('Pick another person.', 'err');
+    askPin({ action: 'Give <b>' + q + ' ' + esc(goodsName(id)) + '</b> to <b>' + esc(to.name) + '</b>', okMsg: 'Given!', onDone: (pin) => api.giveGoods(S.uid, pin, card, id, q) });
+  },
   doBank: (el) => {
     const a = parseBucks(v('f_amt')), kind = el.dataset.kind, wit = Object.values(D.users).find((u) => u.card === v('f_wit'));
     if (a == null || a <= 0) return toast('Enter an amount.', 'err');
     if (!wit) return toast('Pick a witness.', 'err');
-    askPin({ action: (kind === 'deposit' ? 'Put <b>' + fmt(a) + ' bucks</b> in savings' : 'Take <b>' + fmt(a) + ' bucks</b> out of savings'), detail: 'Witness: <b>' + esc(wit.name) + '</b> approves it with their own PIN.', okMsg: 'Sent! Your witness can approve it now.', onDone: (pin) => api.requestBank(S.uid, pin, kind, a, wit.card) });
+    const ai = parseInt(v('f_acct') || '0', 10) || 0, an = savingsAccounts(me())[ai];
+    askPin({ action: (kind === 'deposit' ? 'Put <b>' + fmt(a) + ' bucks</b> in savings' : 'Take <b>' + fmt(a) + ' bucks</b> out of savings') + (ai > 0 && an ? ' (' + esc(an.name) + ')' : ''), detail: 'Witness: <b>' + esc(wit.name) + '</b> approves it with their own PIN.', okMsg: 'Sent! Your witness can approve it now.', onDone: (pin) => api.requestBank(S.uid, pin, kind, a, wit.card, ai) });
   },
   witness: dlgWitness,
   doWitness: (el) => {
@@ -2025,11 +2539,27 @@ const H = {
     askPin({ action: b ? 'Borrow <b>' + fmt(a) + ' bucks</b> from the bank' : 'Pay back <b>' + fmt(a) + ' bucks</b> to the bank', okMsg: b ? 'Borrowed ' + fmt(a) + ' bucks' : 'Paid back ' + fmt(a) + ' bucks', onDone: (pin) => b ? api.borrow(S.uid, pin, a) : api.repay(S.uid, pin, a) });
   },
   company: (el) => dlgCompany(el.dataset.id),
+  decide: (el) => dlgDecision(el.dataset.id),
+  pickDec: (el) => run(() => api.decide(S.uid, el.dataset.id, parseInt(el.dataset.o, 10)), 'Decision made. Watch the price!'),
+  togglePick: () => { const l = $('#trustpick'); if (l) l.hidden = !l.hidden; },
+  pickTrusted: (el) => {
+    const l = $('#trustpick'), inp = l && $('#' + l.dataset.for);
+    if (inp) inp.value = fmtCard(el.dataset.card);
+    if (l) l.hidden = true;
+    const a = $('#f_amt'); if (a) a.focus();
+  },
+  addTrustedDlg: () => dlgAddTrusted(),
+  doAddTrusted: () => { const card = normCard(v('t_card')); if (!card) return toast('Enter the card number.', 'err'); run(() => api.addTrusted(S.uid, card, v('t_name')), 'Added to your trusted people'); },
+  trustAdd: (el) => run(() => api.addTrusted(S.uid, el.dataset.card, ''), 'Added to your trusted people'),
+  untrust: (el) => run(() => api.removeTrusted(S.uid, el.dataset.card), 'Removed'),
+  sendTo: (el) => { dlgSend(); const i = $('#f_card'); if (i) i.value = fmtCard(el.dataset.card); const a = $('#f_amt'); if (a) a.focus(); },
+  moreCos: () => dlgMoreCos(),
+  unlockCo: (el) => { const c = COMPANIES.find((x) => x.id === el.dataset.id); askPin({ action: 'Unlock <b>' + esc(c.name) + '</b> to invest in', detail: fmt(CFG.COMPANY_PRICE) + ' bucks, one time. After this you can trade it whenever you like.', okMsg: c.name + ' unlocked', onDone: (pin) => api.unlockCompany(S.uid, pin, c.id) }); },
   doTrade: (el) => {
     const q = parseInt(v('f_qty'), 10), buy = el.dataset.side === 'buy', id = el.dataset.id, c = COMPANIES.find((x) => x.id === id);
     if (!(q >= 1)) return toast('Pick how many shares.', 'err');
     const price = Market.price(id, Date.now());
-    askPin({ action: (buy ? 'Buy ' : 'Sell ') + '<b>' + q + ' share' + (q === 1 ? '' : 's') + '</b> of <b>' + esc(c.name) + '</b>', detail: fmt(price) + ' bucks each · total ' + fmt(price * q) + ' bucks', okMsg: buy ? 'Shares bought' : 'Shares sold', onDone: (pin) => buy ? api.buyShares(S.uid, pin, id, q) : api.sellShares(S.uid, pin, id, q) });
+    askPin({ action: (buy ? 'Buy ' : 'Sell ') + '<b>' + q + ' share' + (q === 1 ? '' : 's') + '</b> of <b>' + esc(c.name) + '</b>', detail: 'About ' + fmt(price) + ' bucks each · about ' + fmt(price * q) + ' bucks in total. The price moves every second; you pay the price at the moment you confirm.', okMsg: buy ? 'Shares bought' : 'Shares sold', onDone: (pin) => buy ? api.buyShares(S.uid, pin, id, q) : api.sellShares(S.uid, pin, id, q) });
   },
   /* shopping */
   buy: (el) => dlgBuy(el.dataset.id, false), buyCombo: (el) => dlgBuy(el.dataset.id, true),
@@ -2131,8 +2661,18 @@ const H = {
 
   changeCode: () => dialog('<h2>Change login code</h2><label class="field"><span>Current code</span><input id="f_old" class="input" type="password"></label><label class="field"><span>New code (at least 4 characters)</span><input id="f_new" class="input" type="password"></label>' + actions('Cancel', 'Save', 'doCode')),
   doCode: () => run(() => api.changeCode(S.uid, v('f_old'), v('f_new')), 'Login code changed'),
-  logout: () => confirmDlg('Log out?', 'You can log in again with your card number and login code.', 'Log out', 'doLogout'),
+  logout: () => confirmDlg('Log out?', 'Your account stays saved on this device. To log in again you only need your PIN.', 'Log out', 'doLogout'),
   doLogout: () => { closeDlg(); logout(); },
+  logoutForget: () => confirmDlg('Log out and forget?', 'This device forgets your account. To log in again you need your card number and login code.', 'Log out', 'doLogoutForget'),
+  doLogoutForget: () => { closeDlg(); logout(true); },
+  unlockGo: () => askPin({ title: 'Enter your PIN', lead: 'To start', action: 'Open <b>Bucks</b>', keepOpen: true, onDone: (pin) => api.unlockWithPin(S.uid, pin), after: () => { closeDlg(); S.locked = false; S.grace = Date.now() + 6000; schedule(); } }),
+  lockSwitch: () => { closeDlg(); logout(); },
+  savedLogin: (el) => {
+    const uid = el.dataset.uid, a = getSaved().find((x) => x.uid === uid); if (!a) return;
+    askPin({ title: 'Enter your PIN', lead: 'To log in as', action: '<b>' + esc(a.name) + '</b>', keepOpen: true, onDone: async (pin) => {
+      try { return await api.unlockWithPin(uid, pin); } catch (e) { if (e && /does not exist/.test(e.message)) { forgetSaved(uid); schedule(); } throw e; }
+    }, after: async () => { closeDlg(); try { await afterLogin(uid); } catch (e) { console.error(e); } schedule(); } });
+  },
   device: () => dlgDevice(),
   reloadApp: () => location.reload(),
   hideCrash: () => { const c = document.getElementById('crash'); if (c) c.remove(); },
@@ -2144,7 +2684,8 @@ const H = {
     const pend = Object.values(D.requests).some((r) => r.status === 'pending' && (r.user === S.uid || r.witness === S.uid));
     const lose = [];
     if (u.balance > 0) lose.push('<b>' + fmt(u.balance) + '</b> bucks in your balance');
-    if (u.savings > 0) lose.push('<b>' + fmt(u.savings) + '</b> bucks in savings');
+    if (savingsTotal(u) > 0) lose.push('<b>' + fmt(savingsTotal(u)) + '</b> bucks in savings');
+    if (Object.values(goodsNow(u, Date.now())).some((n) => n > 0)) lose.push('your goods');
     if (Object.keys(u.holdings || {}).length) lose.push('your shares');
     const why = u.debt > 0 ? 'Pay back your loan of ' + fmt(u.debt) + ' bucks first.' : open ? 'You still have an open order. Finish or cancel it first.' : pend ? 'You still have a savings request waiting. Finish or cancel it first.' : '';
     dialog('<h2>Delete my account?</h2><p class="muted" style="margin-top:6px">Your card <b>' + esc(fmtCard(u.card)) + '</b>, your shop, all your items and combos and your history are deleted for good.</p>' +
@@ -2158,7 +2699,7 @@ const H = {
   doDeleteAcct: () => askPin({ title: 'Delete my account', action: '<b>Delete my account</b> for good', detail: 'Enter your PIN to confirm.', okMsg: 'Your account is deleted', onDone: async (pin) => {
     await api.deleteAccount(S.uid, pin, S.delRefs || {});
     const gone = S.uid; try { localStorage.removeItem('bucks-seen-' + gone); } catch (e) { /* ignore */ }
-  }, after: () => logout() }),
+  }, after: () => logout(true) }),
   goLive: (el, e) => { if (e) e.preventDefault(); dlgLive(); },
   doLive: () => {
     const cfg = parseFbConfig(v('f_cfg'));
@@ -2203,6 +2744,8 @@ document.addEventListener('input', (e) => {
     S.wq = t.value; const l = $('#whlist'); if (l) l.innerHTML = warehouseHtml(S.uid);
   } else if (t.id === 'hq') {
     S.hq = t.value; const l = $('#histbody'); if (l) l.innerHTML = histBodyHtml();
+  } else if (t.id === 'unq') {
+    const q = t.value.trim().toLowerCase(); document.querySelectorAll('#unlist .li').forEach((r) => { r.hidden = q && r.dataset.name.indexOf(q) < 0; });
   } else if (t.id === 'f_qty') {
     const box = $('#buybox'), tot = $('#f_total');
     if (box && tot) tot.textContent = fmt(parseInt(box.dataset.unit, 10) * (parseInt(t.value, 10) || 0));
@@ -2211,14 +2754,14 @@ document.addEventListener('input', (e) => {
 });
 
 /* ---------- clock + boot ---------- */
-let lastHour = Market.hourOf(Date.now());
 const dayNow = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
-let lastDay = dayNow();
+let lastDay = dayNow(), hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {   /* locks again after 5 minutes away */
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (S.uid && !S.locked && !window.BUCKS_PREVIEW && hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) { S.locked = true; S.lockAsked = false; closeDlg(); schedule(); }
+});
 setInterval(() => {
-  const c = $('#countdown'), now = Date.now();
-  if (c) c.textContent = countdown(Math.max(0, Market.nextChange(now) - now));
-  const h = Market.hourOf(now);
-  if (h !== lastHour) { lastHour = h; schedule(true); }
+  refreshMarket();
   const d = dayNow();
   if (d !== lastDay) { lastDay = d; if (S.uid && api) api.settle(S.uid).catch(() => {}); }
 }, 1000);
@@ -2237,7 +2780,7 @@ setInterval(() => {
     db = new BDB.MemDB(window.BUCKS_PREVIEW ? undefined : storage, 'bucks-demo-v1');
   }
   api = Core.create(db);
-  if (window.BUCKS_PREVIEW) { S.uid = await window.BUCKS_PREVIEW(api, db); S.grace = Date.now() + 6000; }
+  if (window.BUCKS_PREVIEW) { S.uid = await window.BUCKS_PREVIEW(api, db); S.grace = Date.now() + 6000; S.locked = false; }
   startSubs(); schedule();
   if (S.uid) api.settle(S.uid).catch(() => {});
   window.__bucks = { api: api, db: db, S: S, D: D, switchTo: (uid) => { S.notifOpen = false; S.tab = 'home'; S.shop = null; closeDlg(); return afterLogin(uid).then(() => schedule()); } };
